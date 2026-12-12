@@ -57,9 +57,13 @@ html = html.replace('<script src="js/art.js"></script>', '<script>\n' + art + '\
 html = html.replace('<script src="js/ui.js"></script>', '<script>\n' + ui + '\n</script>');
 html = html.replace('<script src="js/fit.js"></script>', '<script>\n' + fitJs + '\n</script>');
 html = html.replace('<script src="js/ux.js"></script>', '<script>\n' + uxJs + '\n</script>');
-html = html.replace('<script src="js/net.js"></script>', '<script>window.__IC_NO_SERVER = true;</script>');
-html = html.replace('<script src="js/net-skills.js"></script>', '');
-html = html.replace('<script src="js/seats.js"></script>', '');
+// 手机版/APK 也保留联机模块：APK 里没有地址栏，靠大厅中的「服务器」输入框填地址
+const netJs = read('js/net.js');
+const netSkillsJs = read('js/net-skills.js');
+const seatsJs = read('js/seats.js');
+html = html.replace('<script src="js/net.js"></script>', '<script>\n' + netJs + '\n</script>');
+html = html.replace('<script src="js/net-skills.js"></script>', '<script>\n' + netSkillsJs + '\n</script>');
+html = html.replace('<script src="js/seats.js"></script>', '<script>\n' + seatsJs + '\n</script>');
 
 // localStorage 兜底
 html = html.split("localStorage.getItem('ic_sound')").join("(function(){try{return localStorage.getItem('ic_sound')}catch(e){return null}})()");

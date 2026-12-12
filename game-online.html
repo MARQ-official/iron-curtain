@@ -700,7 +700,7 @@ window.onerror = function (msg, src, line, col) {
     <div class="menu-scan"></div>
     <div class="menu-radar"><i></i><i></i><i></i><span></span></div>
     <div class="menu-inner">
-      <div class="menu-kicker">A COLD WAR CARD GAME &nbsp;·&nbsp; 多人乱斗 &nbsp;·&nbsp; V1.1.3</div>
+      <div class="menu-kicker">A COLD WAR CARD GAME &nbsp;·&nbsp; 多人乱斗 &nbsp;·&nbsp; V1.1.4</div>
       <h1 class="menu-title">
         <span class="mt-cn">铁幕博弈</span>
         <span class="mt-sub">权柄与暗子</span>
@@ -719,7 +719,7 @@ window.onerror = function (msg, src, line, col) {
         <div><b>1</b><span>幸存者</span></div>
       </div>
       <div class="menu-foot">原案设计 · 《铁幕博弈：权柄与暗子》V1.0 &nbsp;|&nbsp; 数字复刻版</div>
-      <div class="menu-ver">v1.1.3 &nbsp;·&nbsp; 作者 MARQ &nbsp;·&nbsp; QQ 2707455947</div>
+      <div class="menu-ver">v1.1.4 &nbsp;·&nbsp; 作者 MARQ &nbsp;·&nbsp; QQ 2707455947</div>
     </div>
   </section>
 
@@ -4350,31 +4350,40 @@ window.onerror = function (msg, src, line, col) {
   }
 
   // ---------------------------------------------------------------- 连接
-  // 联机服务器地址：
-  //   默认连「当前网页所在主机的 /ws」
-  //   如果网页是纯静态托管（没有 Node），可以用两种方式指向别处的服务器：
-  //     1) 网址加参数 ?ws=ws://1.2.3.4:8080/ws
-  //     2) 在页面里预设 window.__IC_WS_URL = 'wss://xxx/ws'
+  // 联机服务器地址，优先级从上到下：
+  //   1) window.__IC_WS_URL
+  //   2) 本机保存的地址（大厅里填过，存在 localStorage）
+  //   3) 网址参数 ?ws=ws://1.2.3.4:8080/ws
+  //   4) 当前网页所在主机 /ws
+  function savedAddr() {
+    try { return localStorage.getItem('ic_ws') || ''; } catch (e) { return ''; }
+  }
+  function normalizeAddr(v) {
+    v = String(v || '').trim();
+    if (!v) return '';
+    if (/^wss?:\/\//i.test(v)) return v;
+    var scheme = location.protocol === 'https:' ? 'wss://' : 'ws://';
+    v = v.replace(/^\/+/, '');
+    // 带路径就照用，只有 host:port 时补 /ws
+    return scheme + (v.indexOf('/') >= 0 ? v : v + '/ws');
+  }
   function wsUrl() {
     var override = window.__IC_WS_URL || '';
     if (!override) {
-      try {
-        override = new URLSearchParams(location.search).get('ws') || '';
-      } catch (e) { override = ''; }
+      try { override = new URLSearchParams(location.search).get('ws') || ''; } catch (e) { override = ''; }
     }
-    if (override) {
-      if (/^wss?:\/\//i.test(override)) return override;
-      // 允许只写 host:port
-      var scheme = location.protocol === 'https:' ? 'wss://' : 'ws://';
-      return scheme + override.replace(/^\/+/, '') + '/ws';
-    }
+    if (!override) override = savedAddr();
+    if (override) return normalizeAddr(override);
     var p = location.protocol === 'https:' ? 'wss://' : 'ws://';
     return p + location.host + '/ws';
   }
 
   function probe(cb) {
     if (window.__IC_NO_SERVER) { cb(false); return; }
-    if (!window.WebSocket || !location.host || location.protocol === 'file:') { cb(false); return; }
+    if (!window.WebSocket) { cb(false); return; }
+    // 配过地址就不受 file:// 或空 host 限制（APK / 本地文件要连远端服务器）
+    var configured = window.__IC_WS_URL || savedAddr();
+    if (!configured && (!location.host || location.protocol === 'file:')) { cb(false); return; }
     var done = false;
     var sock;
     try { sock = new WebSocket(wsUrl()); } catch (e) { cb(false); return; }
@@ -4384,6 +4393,36 @@ window.onerror = function (msg, src, line, col) {
       try { sock.close(); } catch (e) { }
       cb(false);
     }, 2500);
+    sock.onopen = function () {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      net.ws = sock;
+      net.online = true;
+      bindSocket(sock);
+      cb(true);
+    };
+    sock.onerror = function () {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      cb(false);
+    };
+  }
+
+  // 确保有一条可用的连接：已有就直接用，没有就新建
+  function ensureSocket(cb) {
+    if (net.ws && net.ws.readyState === 1) { cb(true); return; }
+    if (window.__IC_NO_SERVER || !window.WebSocket) { cb(false); return; }
+    var sock;
+    try { sock = new WebSocket(wsUrl()); } catch (e) { cb(false); return; }
+    var done = false;
+    var timer = setTimeout(function () {
+      if (done) return;
+      done = true;
+      try { sock.close(); } catch (e) { }
+      cb(false);
+    }, 5000);
     sock.onopen = function () {
       if (done) return;
       done = true;
@@ -4508,15 +4547,32 @@ window.onerror = function (msg, src, line, col) {
   }
 
   function mainHtml() {
+    var cur = window.__IC_WS_URL || savedAddr();
+    var shown = cur ? normalizeAddr(cur) : '';
     return '<p style="color:rgba(160,195,205,.7);font-size:11px;margin-top:0">' +
       '输入昵称后创建房间，把 4 位房号发给朋友即可一起玩。支持 2–5 人，人不够可以用电脑补位。</p>' +
       '<div class="icn-row"><label>昵称</label><input class="icn-input" id="icnName" maxlength="12" value="' + esc(localStorageName()) + '"/></div>' +
+      '<div class="icn-row"><label>服务器</label><input class="icn-input" id="icnServer" placeholder="留空=当前网址；手机/APK 填 ws://IP:端口" value="' + esc(shown) + '"/></div>' +
       '<div class="icn-row"><label>房号</label><input class="icn-input" id="icnCode" maxlength="4" placeholder="加入时输入 4 位房号"/></div>' +
       '<div class="icn-actions">' +
         '<button class="btn btn-primary" id="icnCreate"><b>创建房间</b><em>CREATE</em></button>' +
         '<button class="btn" id="icnJoin"><b>加入房间</b><em>JOIN</em></button>' +
       '</div>' +
-      '<div id="icnErr" style="color:#ffb08a;font-size:11px;margin-top:10px;min-height:16px"></div>';
+      '<div id="icnStatus" style="font-size:11px;margin-top:8px;color:rgba(160,195,205,.6)"></div>' +
+      '<div id="icnErr" style="color:#ffb08a;font-size:11px;margin-top:6px;min-height:16px"></div>';
+  }
+
+  function setStatus(text, ok) {
+    var el = $('#icnStatus');
+    if (!el) return;
+    el.textContent = text || '';
+    el.style.color = ok ? 'rgba(140,230,180,.9)' : 'rgba(255,176,138,.9)';
+  }
+
+  // 房间里显示连的是哪台服务器（file:// 打开时 location.origin 是空的，不能直接用它）
+  function serverLabel() {
+    var u = wsUrl();
+    return u.replace(/^wss?:\/\//, '');
   }
 
   function localStorageName() {
@@ -4527,20 +4583,45 @@ window.onerror = function (msg, src, line, col) {
   }
 
   function bindMain() {
-    var create = $('#icnCreate'), join = $('#icnJoin');
+    var create = $('#icnCreate'), join = $('#icnJoin'), srv = $('#icnServer'), codeEl = $('#icnCode');
+
+    // 服务器地址改了就记住，下次打开自动带上
+    if (srv) srv.onchange = function () {
+      var v = (srv.value || '').trim();
+      try {
+        if (v) localStorage.setItem('ic_ws', v);
+        else localStorage.removeItem('ic_ws');
+      } catch (e) { }
+      setStatus('地址已保存，重新打开联机即可生效', true);
+    };
+
+    function connectThen(fn) {
+      var seq = ++connSeq;
+      setStatus('正在连接服务器 …', true);
+      ensureSocket(function (ok) {
+        if (seq !== connSeq) return;   // 已被更新的连接请求取代，丢弃过期回调
+        if (!ok) {
+          setStatus('连不上服务器，请检查地址与服务器是否已启动', false);
+          return;
+        }
+        setStatus('已连接 ' + wsUrl(), true);
+        fn();
+      });
+    }
+
     if (create) create.onclick = function () {
       var n = ($('#icnName').value || '').trim() || 'P1';
       saveName(n);
       net.name = n;
-      sendObj({ t: 'create', name: n });
+      connectThen(function () { sendObj({ t: 'create', name: n }); });
     };
     if (join) join.onclick = function () {
       var n = ($('#icnName').value || '').trim() || '玩家';
-      var code = ($('#icnCode').value || '').trim();
+      var code = (codeEl.value || '').trim();
       if (!/^\d{4}$/.test(code)) { $('#icnErr').textContent = '请输入 4 位数字房号'; return; }
       saveName(n);
       net.name = n;
-      sendObj({ t: 'join', name: n, code: code });
+      connectThen(function () { sendObj({ t: 'join', name: n, code: code }); });
     };
   }
 
@@ -4598,8 +4679,8 @@ window.onerror = function (msg, src, line, col) {
       '<div class="icn-body">' +
         '<div style="display:flex;align-items:center;gap:16px;margin-bottom:10px">' +
           '<div class="icn-code">' + esc(st.code) + '</div>' +
-          '<div style="font-size:11px;color:rgba(160,195,205,.7)">把房号发给朋友<br>' +
-            '<a href="' + location.href + '" target="_blank" style="color:#7ad4e8">' + esc(location.origin || '') + '</a></div>' +
+          '<div style="font-size:11px;color:rgba(160,195,205,.7)">把房号发给朋友' +
+            '<br><span style="color:#7ad4e8">服务器 ' + esc(serverLabel()) + '</span></div>' +
         '</div>' +
         '<div class="icn-seats">' + seatHtml + '</div>' +
         myChars + ctrl +
@@ -5143,21 +5224,37 @@ window.onerror = function (msg, src, line, col) {
   function bindEntry() {
     var btn = $('#btnOnline');
     if (!btn) return;
+    // 联机按钮始终可点：连不上时也在大厅里提示，并允许填写服务器地址
+    btn.onclick = function () {
+      net.seat = -1;
+      net.code = null;
+      net.state = null;
+      net.view = null;
+      openLayer();
+      connectSilently();
+    };
+    // 后台探测只用来提示，不影响点击行为
     probe(function (ok) {
-      if (!ok) {
-        btn.style.opacity = '.4';
-        btn.querySelector('em').textContent = '需要服务器';
-        btn.onclick = function () { toast('联机需要运行服务器：node server/server.js', 'warn'); };
-        return;
-      }
-      btn.onclick = function () {
-        net.seat = -1;
-        net.code = null;
-        net.state = null;
-        net.view = null;
-        openLayer();
-        bindSocket(net.ws);
-      };
+      var em = btn.querySelector('em');
+      if (em) em.textContent = ok ? 'ONLINE ROOM' : 'ONLINE ROOM';
+    });
+  }
+
+  // 打开大厅时顺手连一次，让里面的状态栏反映真实情况
+  var connSeq = 0;
+  function connectSilently() {
+    if (net.ws && net.ws.readyState === 1) {
+      var el = $('#icnStatus');
+      if (el) setStatus('已连接 ' + wsUrl(), true);
+      return;
+    }
+    var seq = ++connSeq;
+    ensureSocket(function (ok) {
+      if (seq !== connSeq) return;   // 丢弃过期回调，避免覆盖新状态
+      var e2 = $('#icnStatus');
+      if (!e2) return;
+      if (ok) setStatus('已连接 ' + wsUrl(), true);
+      else setStatus('未连接 —— 请在「服务器」里填地址（例如 ws://1.2.3.4:6642）', false);
     });
   }
 

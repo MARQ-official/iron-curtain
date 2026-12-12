@@ -31,6 +31,7 @@ $api = 'https://api.github.com'
 $tokenFile = Join-Path $root 'token.txt'
 
 function Show-Info($text, $title) {
+    if ($env:IC_SILENT -eq '1') { Write-Host ('[' + $title + '] ' + $text); return }
     [System.Windows.Forms.MessageBox]::Show($text, $title,
         [System.Windows.Forms.MessageBoxButtons]::OK,
         [System.Windows.Forms.MessageBoxIcon]::Information) | Out-Null

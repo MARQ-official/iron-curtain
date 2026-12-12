@@ -19,7 +19,7 @@ mkdir build\gen
 
 rem 1) web -> single file index.html
 "%NODE%" "%~dp0..\..\tools\build_single.js" || exit /b 1
-copy /y "%~dp0..\..\game.html" "%~dp0assets\index.html" >nul || exit /b 1
+copy /y "%~dp0..\..\game-online.html" "%~dp0assets\index.html" >nul || exit /b 1
 
 rem 2) resources
 "%BT%\aapt2.exe" compile --dir res -o build\compiled.zip || exit /b 1

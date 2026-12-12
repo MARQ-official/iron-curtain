@@ -18,6 +18,11 @@ const path = require('path');
 const crypto = require('crypto');
 
 const ROOT = path.resolve(__dirname, '..');
+// Windows 控制台默认是 GBK，中文日志会乱码；启动时切到 UTF-8
+if (process.platform === 'win32') {
+  try { require('child_process').execSync('chcp 65001', { stdio: 'ignore' }); } catch (e) { }
+}
+
 const PORT = Number(process.argv[2] || process.env.PORT || 8080);
 
 // ---------------------------------------------------------------- 引擎
