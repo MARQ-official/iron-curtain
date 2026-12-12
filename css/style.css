@@ -604,3 +604,124 @@ h1, h2, h3, h4, p, ol, ul { margin: 0; padding: 0; list-style: none; }
 
 .m-link { color: var(--cyan); text-decoration: none; border-bottom: 1px solid rgba(122,212,232,.35); }
 .m-link:hover { color: #fff; }
+
+/* =========================================================================
+   我的档案 / 玩家等级
+   ========================================================================= */
+#screen-profile { display: flex; flex-direction: column; }
+.prof-wrap {
+  position: relative; z-index: 3; flex: 1; min-height: 0;
+  display: grid; grid-template-columns: 1fr 360px; gap: 18px;
+  padding: 0 40px 28px;
+}
+.prof-main { display: flex; flex-direction: column; gap: 14px; overflow-y: auto; padding-right: 6px; min-height: 0; }
+.prof-side { display: flex; flex-direction: column; gap: 14px; overflow-y: auto; min-height: 0; }
+.prof-main::-webkit-scrollbar, .prof-side::-webkit-scrollbar { width: 6px; }
+.prof-main::-webkit-scrollbar-thumb, .prof-side::-webkit-scrollbar-thumb { background: rgba(120,170,190,.28); border-radius: 3px; }
+
+.prof-card {
+  background: linear-gradient(160deg, rgba(16,26,34,.86), rgba(9,15,21,.92));
+  border: 1px solid rgba(110,160,180,.18); border-radius: 3px;
+  padding: 16px 18px; position: relative;
+}
+.prof-card::before {
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 2px;
+  background: linear-gradient(180deg, rgba(120,200,220,.55), transparent);
+}
+.prof-h4 {
+  font-family: var(--f-title); font-size: 13px; letter-spacing: .16em;
+  color: #cfe7ef; margin: 0 0 12px; font-weight: 500;
+}
+.prof-label { display: block; font-size: 10px; letter-spacing: .2em; color: rgba(150,185,200,.6); margin-bottom: 6px; }
+
+/* 昵称 */
+.prof-id { display: flex; gap: 16px; align-items: center; }
+.prof-avatar {
+  width: 66px; height: 66px; flex: none; border-radius: 50%;
+  display: grid; place-items: center;
+  font-family: var(--f-title); font-size: 26px; color: #dff0f6;
+  background: radial-gradient(circle at 35% 30%, rgba(90,160,185,.55), rgba(12,22,30,.9));
+  border: 1px solid rgba(120,190,210,.35);
+}
+.prof-idbox { flex: 1; min-width: 0; }
+.prof-namerow { display: flex; gap: 8px; }
+.prof-input {
+  flex: 1; min-width: 0; height: 34px; padding: 0 10px;
+  background: rgba(6,12,17,.9); border: 1px solid rgba(110,160,180,.3);
+  border-radius: 2px; color: #dff0f6; font-size: 13px; font-family: inherit;
+}
+.prof-input:focus { outline: none; border-color: rgba(120,200,220,.7); }
+.prof-hint { font-size: 10px; color: rgba(140,180,195,.5); margin-top: 6px; letter-spacing: .08em; }
+
+/* 等级 */
+.prof-level { padding-bottom: 18px; }
+.prof-lvhead { display: flex; align-items: center; gap: 18px; margin-bottom: 12px; }
+.prof-lvnum b { font-family: var(--f-num); font-size: 34px; color: #ffe0a6; line-height: 1; }
+.prof-lvnum span, .prof-xp span { display: block; font-size: 9px; letter-spacing: .22em; color: rgba(150,185,200,.5); margin-top: 4px; }
+.prof-lvtitle { flex: 1; }
+.prof-lvtitle b { display: block; font-family: var(--f-title); font-size: 17px; color: #dff0f6; letter-spacing: .1em; }
+.prof-lvtitle em { font-style: normal; font-size: 9px; letter-spacing: .24em; color: rgba(140,180,195,.5); }
+.prof-xp { text-align: right; }
+.prof-xp b { font-family: var(--f-num); font-size: 20px; color: #a9d8e6; }
+.prof-bar { height: 6px; background: rgba(255,255,255,.07); border-radius: 3px; overflow: hidden; }
+.prof-bar i {
+  display: block; height: 100%; width: 0;
+  background: linear-gradient(90deg, #4d9db8, #8fe0f0); transition: width .5s ease;
+}
+.prof-bar.sm { flex: 1; height: 5px; }
+.prof-xpnote { font-size: 10px; color: rgba(140,180,195,.55); margin-top: 8px; letter-spacing: .08em; }
+
+/* 战绩 */
+.prof-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+.prof-grid div { text-align: center; padding: 8px 4px; background: rgba(255,255,255,.025); border-radius: 2px; }
+.prof-grid b { display: block; font-family: var(--f-num); font-size: 21px; color: #ffe0a6; }
+.prof-grid span { display: block; font-size: 9.5px; letter-spacing: .12em; color: rgba(150,185,200,.6); margin-top: 4px; }
+.prof-split { display: flex; flex-direction: column; gap: 9px; }
+.prof-splitrow { display: flex; align-items: center; gap: 10px; font-size: 11px; color: rgba(170,205,215,.8); }
+.prof-splitrow > span { width: 34px; flex: none; letter-spacing: .1em; }
+.prof-splitrow > b { width: 46px; text-align: right; font-family: var(--f-num); color: #a9d8e6; }
+
+/* 难度 */
+.prof-diff { display: flex; flex-direction: column; gap: 8px; }
+.prof-diffrow { display: flex; align-items: center; gap: 10px; font-size: 11px; color: rgba(170,205,215,.8); }
+.prof-diffrow > span { width: 52px; flex: none; }
+.prof-diffrow > b { width: 52px; text-align: right; font-family: var(--f-num); color: #a9d8e6; }
+
+/* 偏好角色 */
+.prof-chars { display: flex; flex-direction: column; gap: 9px; }
+.prof-charrow { display: flex; align-items: center; gap: 8px; font-size: 11px; color: rgba(200,225,232,.9); }
+.prof-charrow .pcf {
+  width: 20px; height: 20px; flex: none; display: grid; place-items: center;
+  font-size: 9px; border-radius: 2px; background: rgba(120,190,210,.14);
+  border: 1px solid rgba(120,190,210,.3); color: #a9d8e6;
+}
+.prof-charrow .pcn { width: 74px; flex: none; }
+.prof-charrow .pcbar { flex: 1; height: 5px; background: rgba(255,255,255,.06); border-radius: 3px; overflow: hidden; }
+.prof-charrow .pcbar i { display: block; height: 100%; background: linear-gradient(90deg, #4d9db8, #8fe0f0); }
+.prof-charrow .pcc { width: 34px; text-align: right; font-family: var(--f-num); color: rgba(170,205,215,.75); }
+.prof-empty { font-size: 11px; color: rgba(140,180,195,.45); margin: 0; }
+
+/* 规则列表 */
+.prof-rules { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
+.prof-rules li { display: flex; justify-content: space-between; font-size: 11px; color: rgba(170,205,215,.8); }
+.prof-rules li b { color: #ffe0a6; font-family: var(--f-num); }
+.prof-tip { font-size: 10px; color: rgba(140,180,195,.45); margin: 10px 0 0; line-height: 1.6; }
+.prof-cta { display: flex; justify-content: flex-end; }
+
+/* 结算界面里的经验提示 */
+.r-exp {
+  margin: 14px auto 0; display: inline-flex; align-items: center; gap: 10px;
+  font-size: 12px; letter-spacing: .1em; color: #a9d8e6;
+  padding: 7px 16px; border: 1px solid rgba(120,200,220,.25); border-radius: 2px;
+  background: rgba(60,140,170,.1);
+}
+.r-exp b { font-family: var(--f-num); font-size: 16px; color: #ffe0a6; }
+.r-exp .lvup {
+  color: #ffe0a6; border-left: 1px solid rgba(255,224,166,.3);
+  padding-left: 10px; font-family: var(--f-title);
+}
+
+/* 档案页头部：kicker 与标题左对齐成组 */
+.draft-headleft { display: flex; flex-direction: column; }
+#screen-profile .draft-head { padding-bottom: 18px; }
+#screen-profile .prof-wrap { padding-top: 18px; }

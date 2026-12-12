@@ -770,6 +770,27 @@
   function showOnlineResult(v) {
     var win = v.winner === net.seat;
     var w = v.players[v.winner];
+
+    // 记录联机战绩与经验（每局只记一次）
+    var exp = null;
+    if (!window.__onlineResultRecorded) {
+      window.__onlineResultRecorded = true;
+      try {
+        var uiApi = window.__ic;
+        var myP = v.players[net.seat];
+        var myChar = (myP && myP.chars && myP.chars[0] && myP.chars[0].id) ||
+                     (net.draft && net.draft.starter) || null;
+        if (uiApi && uiApi.recordGame) {
+          exp = uiApi.recordGame({ mode: 'online', win: win, char: myChar });
+        }
+      } catch (e) { exp = null; }
+    }
+    var expHtml = exp
+      ? '<div class="r-exp">经验 <b>+' + exp.gain + '</b>' +
+        (exp.leveledUp ? '<span class="lvup">等级提升 → ' + exp.after.level + ' 级 · ' + exp.after.title + '</span>' : '') +
+        '</div>'
+      : '';
+
     var layerEl = $('#modalLayer');
     layerEl.innerHTML = '<div class="modal result" style="width:660px"><div class="result">' +
       '<div class="r-kicker">THE CURTAIN FALLS</div>' +
@@ -777,6 +798,7 @@
       '<div class="r-sub">' + (w ? esc(w.name) + ' 成为最后的幸存者' : '所有势力均已崩溃') + '</div>' +
       '<div class="r-stats"><div><b>' + v.round + '</b><span>轮数</span></div>' +
       '<div><b>' + v.players.filter(function (p) { return !p.alive; }).length + '</b><span>出局势力</span></div></div>' +
+      expHtml +
       '</div><div class="modal-foot" style="justify-content:center">' +
       '<button class="btn btn-primary" data-again><b>返回大厅</b><em>LOBBY</em></button>' +
       '<button class="btn btn-ghost" data-home><b>主菜单</b></button></div></div>';

@@ -613,6 +613,127 @@ h1, h2, h3, h4, p, ol, ul { margin: 0; padding: 0; list-style: none; }
 .m-link:hover { color: #fff; }
 
 /* =========================================================================
+   我的档案 / 玩家等级
+   ========================================================================= */
+#screen-profile { display: flex; flex-direction: column; }
+.prof-wrap {
+  position: relative; z-index: 3; flex: 1; min-height: 0;
+  display: grid; grid-template-columns: 1fr 360px; gap: 18px;
+  padding: 0 40px 28px;
+}
+.prof-main { display: flex; flex-direction: column; gap: 14px; overflow-y: auto; padding-right: 6px; min-height: 0; }
+.prof-side { display: flex; flex-direction: column; gap: 14px; overflow-y: auto; min-height: 0; }
+.prof-main::-webkit-scrollbar, .prof-side::-webkit-scrollbar { width: 6px; }
+.prof-main::-webkit-scrollbar-thumb, .prof-side::-webkit-scrollbar-thumb { background: rgba(120,170,190,.28); border-radius: 3px; }
+
+.prof-card {
+  background: linear-gradient(160deg, rgba(16,26,34,.86), rgba(9,15,21,.92));
+  border: 1px solid rgba(110,160,180,.18); border-radius: 3px;
+  padding: 16px 18px; position: relative;
+}
+.prof-card::before {
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 2px;
+  background: linear-gradient(180deg, rgba(120,200,220,.55), transparent);
+}
+.prof-h4 {
+  font-family: var(--f-title); font-size: 13px; letter-spacing: .16em;
+  color: #cfe7ef; margin: 0 0 12px; font-weight: 500;
+}
+.prof-label { display: block; font-size: 10px; letter-spacing: .2em; color: rgba(150,185,200,.6); margin-bottom: 6px; }
+
+/* 昵称 */
+.prof-id { display: flex; gap: 16px; align-items: center; }
+.prof-avatar {
+  width: 66px; height: 66px; flex: none; border-radius: 50%;
+  display: grid; place-items: center;
+  font-family: var(--f-title); font-size: 26px; color: #dff0f6;
+  background: radial-gradient(circle at 35% 30%, rgba(90,160,185,.55), rgba(12,22,30,.9));
+  border: 1px solid rgba(120,190,210,.35);
+}
+.prof-idbox { flex: 1; min-width: 0; }
+.prof-namerow { display: flex; gap: 8px; }
+.prof-input {
+  flex: 1; min-width: 0; height: 34px; padding: 0 10px;
+  background: rgba(6,12,17,.9); border: 1px solid rgba(110,160,180,.3);
+  border-radius: 2px; color: #dff0f6; font-size: 13px; font-family: inherit;
+}
+.prof-input:focus { outline: none; border-color: rgba(120,200,220,.7); }
+.prof-hint { font-size: 10px; color: rgba(140,180,195,.5); margin-top: 6px; letter-spacing: .08em; }
+
+/* 等级 */
+.prof-level { padding-bottom: 18px; }
+.prof-lvhead { display: flex; align-items: center; gap: 18px; margin-bottom: 12px; }
+.prof-lvnum b { font-family: var(--f-num); font-size: 34px; color: #ffe0a6; line-height: 1; }
+.prof-lvnum span, .prof-xp span { display: block; font-size: 9px; letter-spacing: .22em; color: rgba(150,185,200,.5); margin-top: 4px; }
+.prof-lvtitle { flex: 1; }
+.prof-lvtitle b { display: block; font-family: var(--f-title); font-size: 17px; color: #dff0f6; letter-spacing: .1em; }
+.prof-lvtitle em { font-style: normal; font-size: 9px; letter-spacing: .24em; color: rgba(140,180,195,.5); }
+.prof-xp { text-align: right; }
+.prof-xp b { font-family: var(--f-num); font-size: 20px; color: #a9d8e6; }
+.prof-bar { height: 6px; background: rgba(255,255,255,.07); border-radius: 3px; overflow: hidden; }
+.prof-bar i {
+  display: block; height: 100%; width: 0;
+  background: linear-gradient(90deg, #4d9db8, #8fe0f0); transition: width .5s ease;
+}
+.prof-bar.sm { flex: 1; height: 5px; }
+.prof-xpnote { font-size: 10px; color: rgba(140,180,195,.55); margin-top: 8px; letter-spacing: .08em; }
+
+/* 战绩 */
+.prof-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+.prof-grid div { text-align: center; padding: 8px 4px; background: rgba(255,255,255,.025); border-radius: 2px; }
+.prof-grid b { display: block; font-family: var(--f-num); font-size: 21px; color: #ffe0a6; }
+.prof-grid span { display: block; font-size: 9.5px; letter-spacing: .12em; color: rgba(150,185,200,.6); margin-top: 4px; }
+.prof-split { display: flex; flex-direction: column; gap: 9px; }
+.prof-splitrow { display: flex; align-items: center; gap: 10px; font-size: 11px; color: rgba(170,205,215,.8); }
+.prof-splitrow > span { width: 34px; flex: none; letter-spacing: .1em; }
+.prof-splitrow > b { width: 46px; text-align: right; font-family: var(--f-num); color: #a9d8e6; }
+
+/* 难度 */
+.prof-diff { display: flex; flex-direction: column; gap: 8px; }
+.prof-diffrow { display: flex; align-items: center; gap: 10px; font-size: 11px; color: rgba(170,205,215,.8); }
+.prof-diffrow > span { width: 52px; flex: none; }
+.prof-diffrow > b { width: 52px; text-align: right; font-family: var(--f-num); color: #a9d8e6; }
+
+/* 偏好角色 */
+.prof-chars { display: flex; flex-direction: column; gap: 9px; }
+.prof-charrow { display: flex; align-items: center; gap: 8px; font-size: 11px; color: rgba(200,225,232,.9); }
+.prof-charrow .pcf {
+  width: 20px; height: 20px; flex: none; display: grid; place-items: center;
+  font-size: 9px; border-radius: 2px; background: rgba(120,190,210,.14);
+  border: 1px solid rgba(120,190,210,.3); color: #a9d8e6;
+}
+.prof-charrow .pcn { width: 74px; flex: none; }
+.prof-charrow .pcbar { flex: 1; height: 5px; background: rgba(255,255,255,.06); border-radius: 3px; overflow: hidden; }
+.prof-charrow .pcbar i { display: block; height: 100%; background: linear-gradient(90deg, #4d9db8, #8fe0f0); }
+.prof-charrow .pcc { width: 34px; text-align: right; font-family: var(--f-num); color: rgba(170,205,215,.75); }
+.prof-empty { font-size: 11px; color: rgba(140,180,195,.45); margin: 0; }
+
+/* 规则列表 */
+.prof-rules { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
+.prof-rules li { display: flex; justify-content: space-between; font-size: 11px; color: rgba(170,205,215,.8); }
+.prof-rules li b { color: #ffe0a6; font-family: var(--f-num); }
+.prof-tip { font-size: 10px; color: rgba(140,180,195,.45); margin: 10px 0 0; line-height: 1.6; }
+.prof-cta { display: flex; justify-content: flex-end; }
+
+/* 结算界面里的经验提示 */
+.r-exp {
+  margin: 14px auto 0; display: inline-flex; align-items: center; gap: 10px;
+  font-size: 12px; letter-spacing: .1em; color: #a9d8e6;
+  padding: 7px 16px; border: 1px solid rgba(120,200,220,.25); border-radius: 2px;
+  background: rgba(60,140,170,.1);
+}
+.r-exp b { font-family: var(--f-num); font-size: 16px; color: #ffe0a6; }
+.r-exp .lvup {
+  color: #ffe0a6; border-left: 1px solid rgba(255,224,166,.3);
+  padding-left: 10px; font-family: var(--f-title);
+}
+
+/* 档案页头部：kicker 与标题左对齐成组 */
+.draft-headleft { display: flex; flex-direction: column; }
+#screen-profile .draft-head { padding-bottom: 18px; }
+#screen-profile .prof-wrap { padding-top: 18px; }
+
+/* =========================================================================
  * 自适应布局（第二版）
  * fit.js 写入：--ic-w 设计坐标下的屏宽、--ic-hand-h 手牌区高度
  * 设计坐标原点仍是 1600×900，这里只把“横向尺寸”和“留白”拉满
@@ -700,7 +821,7 @@ window.onerror = function (msg, src, line, col) {
     <div class="menu-scan"></div>
     <div class="menu-radar"><i></i><i></i><i></i><span></span></div>
     <div class="menu-inner">
-      <div class="menu-kicker">A COLD WAR CARD GAME &nbsp;·&nbsp; 多人乱斗 &nbsp;·&nbsp; V1.1.5</div>
+      <div class="menu-kicker">A COLD WAR CARD GAME &nbsp;·&nbsp; 多人乱斗 &nbsp;·&nbsp; V1.1.6</div>
       <h1 class="menu-title">
         <span class="mt-cn">铁幕博弈</span>
         <span class="mt-sub">权柄与暗子</span>
@@ -710,6 +831,7 @@ window.onerror = function (msg, src, line, col) {
       <div class="menu-actions">
         <button class="btn btn-primary" data-act="draft"><b>单人战役</b><em>SINGLE PLAYER</em></button>
         <button class="btn online-btn" id="btnOnline"><b>联机对战</b><em>ONLINE ROOM</em></button>
+        <button class="btn" data-act="profile"><b>我</b><em>PROFILE</em></button>
         <button class="btn" data-act="rules"><b>规则说明书</b><em>RULEBOOK</em></button>
       </div>
       <div class="menu-specs">
@@ -719,7 +841,7 @@ window.onerror = function (msg, src, line, col) {
         <div><b>1</b><span>幸存者</span></div>
       </div>
       <div class="menu-foot">原案设计 · 《铁幕博弈：权柄与暗子》V1.0 &nbsp;|&nbsp; 数字复刻版</div>
-      <div class="menu-ver">v1.1.5 &nbsp;·&nbsp; 作者 MARQ &nbsp;·&nbsp; QQ 2707455947</div>
+      <div class="menu-ver">v1.1.6 &nbsp;·&nbsp; 作者 MARQ &nbsp;·&nbsp; QQ 2707455947</div>
     </div>
   </section>
 
@@ -762,6 +884,93 @@ window.onerror = function (msg, src, line, col) {
         <div class="draft-cta">
           <button class="btn btn-primary" id="btnEnter" disabled><b>入局</b><em>ENTER THE ROOM</em></button>
           <button class="btn btn-ghost" data-act="menu">返回</button>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============================ 我的档案 ============================ -->
+  <section class="screen" id="screen-profile">
+    <div class="menu-bg"></div>
+    <div class="menu-vignette"></div>
+    <header class="draft-head">
+      <div class="draft-headleft">
+        <div class="dh-kicker">PROFILE / 个人档案</div>
+        <h2>我的档案</h2>
+      </div>
+    </header>
+    <div class="prof-wrap">
+      <div class="prof-main">
+        <div class="prof-card prof-id">
+          <div class="prof-avatar" id="profAvatar">?</div>
+          <div class="prof-idbox">
+            <label class="prof-label">玩家昵称</label>
+            <div class="prof-namerow">
+              <input id="profName" class="prof-input" maxlength="12" placeholder="输入昵称（最多 12 字）"/>
+              <button class="btn btn-primary" id="profSaveName"><b>保存</b></button>
+            </div>
+            <div class="prof-hint" id="profNameHint">昵称会用于联机房间显示</div>
+          </div>
+        </div>
+
+        <div class="prof-card prof-level">
+          <div class="prof-lvhead">
+            <div class="prof-lvnum"><b id="profLv">1</b><span>LEVEL</span></div>
+            <div class="prof-lvtitle">
+              <b id="profTitle">见习干事</b>
+              <em id="profTitleEn">INTERN</em>
+            </div>
+            <div class="prof-xp"><b id="profXp">0</b><span>经验</span></div>
+          </div>
+          <div class="prof-bar"><i id="profBar"></i></div>
+          <div class="prof-xpnote" id="profXpNote">距离下一级还需 50 经验</div>
+        </div>
+
+        <div class="prof-card">
+          <h4 class="prof-h4">战绩总览</h4>
+          <div class="prof-grid">
+            <div><b id="profTotalGames">0</b><span>总场数</span></div>
+            <div><b id="profSingleGames">0</b><span>单机场数</span></div>
+            <div><b id="profOnlineGames">0</b><span>联机场数</span></div>
+            <div><b id="profWinRate">—</b><span>总胜率</span></div>
+          </div>
+          <div class="prof-split">
+            <div class="prof-splitrow">
+              <span>单机</span>
+              <div class="prof-bar sm"><i id="profSingleBar"></i></div>
+              <b id="profSingleRate">—</b>
+            </div>
+            <div class="prof-splitrow">
+              <span>联机</span>
+              <div class="prof-bar sm"><i id="profOnlineBar"></i></div>
+              <b id="profOnlineRate">—</b>
+            </div>
+          </div>
+        </div>
+
+        <div class="prof-card">
+          <h4 class="prof-h4">难度分布（单机）</h4>
+          <div class="prof-diff" id="profDiff"></div>
+        </div>
+      </div>
+
+      <aside class="prof-side">
+        <div class="prof-card">
+          <h4 class="prof-h4">偏好角色</h4>
+          <div class="prof-chars" id="profChars"><p class="prof-empty">还没有对局记录</p></div>
+        </div>
+        <div class="prof-card">
+          <h4 class="prof-h4">经验规则</h4>
+          <ul class="prof-rules">
+            <li><span>单机 胜利</span><b>+5</b></li>
+            <li><span>单机 失败</span><b>+1</b></li>
+            <li><span>联机 胜利</span><b>+10</b></li>
+            <li><span>联机 失败</span><b>+3</b></li>
+          </ul>
+          <p class="prof-tip">等级上限 100。每级所需经验随等级递增。</p>
+        </div>
+        <div class="prof-cta">
+          <button class="btn btn-ghost" data-act="menu"><b>返回</b></button>
         </div>
       </aside>
     </div>
@@ -2557,6 +2766,216 @@ window.onerror = function (msg, src, line, col) {
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
+  <script>
+/* =========================================================================
+ * 玩家档案（昵称 / 等级 / 战绩 / 偏好角色）
+ *
+ * 数据存在 localStorage，键名 ic_profile。
+ * 经验规则：
+ *   单机 胜利 +5   失败 +1
+ *   联机 胜利 +10  失败 +3
+ * 升级曲线（每次升级所需经验随等级递增）：
+ *   升到 L+1 需要 50 + 35 * (L - 1)
+ *   即 L1→2 需 50，L2→3 需 85，L3→4 需 120 …
+ *   满级 100 级，累计约 18 万经验（按平均 6 经验/局，约需 700+ 局）
+ * ========================================================================= */
+(function () {
+  'use strict';
+
+  var KEY = 'ic_profile';
+  var MAX_LEVEL = 100;
+
+  var XP = {
+    singleWin: 5, singleLose: 1,
+    onlineWin: 10, onlineLose: 3
+  };
+
+  // 段位称号：按等级区间
+  var TITLES = [
+    { min: 90, name: '永恒执政', en: 'ETERNAL' },
+    { min: 75, name: '幕后之手', en: 'HIDDEN HAND' },
+    { min: 60, name: '暗子', en: 'SLEEPER' },
+    { min: 45, name: '铁腕', en: 'IRON FIST' },
+    { min: 30, name: '执政官', en: 'CONSUL' },
+    { min: 20, name: '首相', en: 'PREMIER' },
+    { min: 14, name: '副相', en: 'DEPUTY' },
+    { min: 9, name: '部长', en: 'MINISTER' },
+    { min: 5, name: '幕僚', en: 'AIDE' },
+    { min: 1, name: '见习干事', en: 'INTERN' }
+  ];
+
+  function titleOf(level) {
+    for (var i = 0; i < TITLES.length; i++) if (level >= TITLES[i].min) return TITLES[i];
+    return TITLES[TITLES.length - 1];
+  }
+
+  function defaults() {
+    return {
+      name: '',
+      xp: 0,
+      single: { games: 0, wins: 0 },
+      online: { games: 0, wins: 0 },
+      diff: { recruit: 0, normal: 0, iron: 0 },
+      chars: {},
+      lastPlayed: 0
+    };
+  }
+
+  // 兼容旧数据 / 半损坏数据
+  function normalize(raw) {
+    var d = defaults();
+    if (!raw || typeof raw !== 'object') return d;
+    d.name = typeof raw.name === 'string' ? raw.name : '';
+    d.xp = Math.max(0, Number(raw.xp) || 0);
+    ['single', 'online'].forEach(function (m) {
+      if (raw[m] && typeof raw[m] === 'object') {
+        d[m].games = Math.max(0, Number(raw[m].games) || 0);
+        d[m].wins = Math.max(0, Math.min(d[m].games, Number(raw[m].wins) || 0));
+      }
+    });
+    if (raw.diff && typeof raw.diff === 'object') {
+      Object.keys(d.diff).forEach(function (k) {
+        d.diff[k] = Math.max(0, Number(raw.diff[k]) || 0);
+      });
+    }
+    if (raw.chars && typeof raw.chars === 'object') {
+      Object.keys(raw.chars).forEach(function (k) {
+        var v = Math.max(0, Number(raw.chars[k]) || 0);
+        if (v) d.chars[k] = v;
+      });
+    }
+    d.lastPlayed = Number(raw.lastPlayed) || 0;
+    return d;
+  }
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      return normalize(raw ? JSON.parse(raw) : null);
+    } catch (e) {
+      return defaults();
+    }
+  }
+
+  function save(p) {
+    try { localStorage.setItem(KEY, JSON.stringify(p)); } catch (e) { }
+    // 昵称与联机大厅共用一份，避免两处不一致
+    if (p.name) { try { localStorage.setItem('ic_name', p.name); } catch (e) { } }
+    return p;
+  }
+
+  // 升到 level+1 需要的经验
+  function needFor(level) {
+    if (level >= MAX_LEVEL) return 0;
+    return 50 + 35 * (level - 1);
+  }
+
+  function levelInfo(xp) {
+    var lv = 1;
+    var rest = Math.max(0, xp);
+    while (lv < MAX_LEVEL) {
+      var need = needFor(lv);
+      if (rest < need) break;
+      rest -= need;
+      lv++;
+    }
+    var need = needFor(lv);
+    var t = titleOf(lv);
+    return {
+      level: lv,
+      title: t.name,
+      titleEn: t.en,
+      cur: rest,
+      need: need,
+      max: lv >= MAX_LEVEL,
+      pct: need > 0 ? Math.min(100, rest / need * 100) : 100,
+      total: Math.max(0, xp)
+    };
+  }
+
+  /**
+   * 记录一局
+   * @param {object} o { mode:'single'|'online', win:boolean, difficulty?:string, char?:string }
+   * @returns {object} { gain, before, after, leveledUp }
+   */
+  function record(o) {
+    o = o || {};
+    var p = load();
+    var mode = o.mode === 'online' ? 'online' : 'single';
+    var win = !!o.win;
+    var gain = win
+      ? (mode === 'online' ? XP.onlineWin : XP.singleWin)
+      : (mode === 'online' ? XP.onlineLose : XP.singleLose);
+
+    var before = levelInfo(p.xp);
+    p.xp += gain;
+    var after = levelInfo(p.xp);
+
+    p[mode].games += 1;
+    if (win) p[mode].wins += 1;
+
+    if (mode === 'single' && o.difficulty && p.diff[o.difficulty] !== undefined) {
+      p.diff[o.difficulty] += 1;
+    }
+    if (o.char && IC && IC.CHARS && IC.CHARS[o.char]) {
+      p.chars[o.char] = (p.chars[o.char] || 0) + 1;
+    }
+    p.lastPlayed = Date.now();
+    save(p);
+
+    return {
+      gain: gain,
+      before: before,
+      after: after,
+      leveledUp: after.level > before.level
+    };
+  }
+
+  function setName(name) {
+    var p = load();
+    p.name = String(name || '').trim().slice(0, 12);
+    save(p);
+    return p;
+  }
+
+  function stats() {
+    var p = load();
+    var totalGames = p.single.games + p.online.games;
+    var totalWins = p.single.wins + p.online.wins;
+    function rate(w, g) { return g > 0 ? (w / g * 100) : 0; }
+    var top = Object.keys(p.chars).map(function (id) {
+      return { id: id, n: p.chars[id], name: IC.CHARS[id] ? IC.CHARS[id].name : id, country: IC.CHARS[id] ? IC.CHARS[id].country : '' };
+    }).sort(function (a, b) { return b.n - a.n; });
+
+    return {
+      profile: p,
+      level: levelInfo(p.xp),
+      total: { games: totalGames, wins: totalWins, rate: rate(totalWins, totalGames) },
+      single: { games: p.single.games, wins: p.single.wins, rate: rate(p.single.wins, p.single.games) },
+      online: { games: p.online.games, wins: p.online.wins, rate: rate(p.online.wins, p.online.games) },
+      diff: p.diff,
+      topChars: top,
+      name: p.name
+    };
+  }
+
+  IC.Profile = {
+    KEY: KEY,
+    MAX_LEVEL: MAX_LEVEL,
+    XP_RULES: XP,
+    load: load,
+    save: save,
+    setName: setName,
+    needFor: needFor,
+    levelInfo: levelInfo,
+    titleOf: titleOf,
+    record: record,
+    stats: stats,
+    defaults: defaults
+  };
+})();
+
+</script>
 <script>
 /* =========================================================================
  * 铁幕博弈 · 界面与交互
@@ -2677,6 +3096,7 @@ window.onerror = function (msg, src, line, col) {
       showScreen('draft');
     }
     if (act === 'rules') openRules();
+    if (act === 'profile') { renderProfile(); showScreen('profile'); }
     if (act === 'menu') showScreen('menu');
   });
 
@@ -2741,6 +3161,9 @@ window.onerror = function (msg, src, line, col) {
       humanChar: cfg.humanChar, humanSucc: cfg.humanSucc,
       difficulty: cfg.difficulty, seed: (Math.random() * 1e9) | 0, aiCount: 3
     });
+    state.resultRecorded = false;   // 新的一局，允许再记录一次经验
+    // 记住本局难度，结算时按它统计（再来一局也沿用）
+    if (cfg.difficulty) state.draft.diff = cfg.difficulty;
     state.logCursor = 0;
     state.mode = null;
     state.lastDiscard = null;
@@ -3567,6 +3990,88 @@ window.onerror = function (msg, src, line, col) {
     };
   }
 
+  // ------------------------------------------------------------------ 我的档案
+  function renderProfile() {
+    const P = IC.Profile;
+    if (!P) return;
+    const s = P.stats();
+    const lv = s.level;
+
+    const nameEl = q1('#profName');
+    if (nameEl) nameEl.value = s.name || '';
+    const av = q1('#profAvatar');
+    if (av) av.textContent = (s.name || '?').slice(0, 1) || '?';
+
+    q1('#profLv').textContent = lv.level;
+    q1('#profTitle').textContent = lv.title;
+    q1('#profTitleEn').textContent = lv.titleEn;
+    q1('#profXp').textContent = lv.total;
+    q1('#profBar').style.width = (lv.max ? 100 : lv.pct).toFixed(1) + '%';
+    q1('#profXpNote').textContent = lv.max
+      ? '已满级（' + P.MAX_LEVEL + ' 级）'
+      : '距离下一级还需 ' + (lv.need - lv.cur) + ' 经验（' + lv.cur + ' / ' + lv.need + '）';
+
+    q1('#profTotalGames').textContent = s.total.games;
+    q1('#profSingleGames').textContent = s.single.games;
+    q1('#profOnlineGames').textContent = s.online.games;
+    q1('#profWinRate').textContent = s.total.games ? s.total.rate.toFixed(0) + '%' : '—';
+    q1('#profSingleRate').textContent = s.single.games ? s.single.rate.toFixed(0) + '%' : '—';
+    q1('#profOnlineRate').textContent = s.online.games ? s.online.rate.toFixed(0) + '%' : '—';
+    q1('#profSingleBar').style.width = (s.single.games ? s.single.rate : 0) + '%';
+    q1('#profOnlineBar').style.width = (s.online.games ? s.online.rate : 0) + '%';
+
+    // 难度分布
+    const diffNames = { recruit: '新兵', normal: '老练', iron: '铁幕' };
+    const diffMax = Math.max(1, ...Object.keys(diffNames).map(k => s.diff[k] || 0));
+    q1('#profDiff').innerHTML = Object.keys(diffNames).map(k => {
+      const n = s.diff[k] || 0;
+      return '<div class="prof-diffrow"><span>' + diffNames[k] + '</span>' +
+        '<div class="prof-bar sm"><i style="width:' + (n / diffMax * 100) + '%"></i></div>' +
+        '<b>' + n + ' 局</b></div>';
+    }).join('');
+
+    // 偏好角色（前 6）
+    const top = s.topChars.slice(0, 6);
+    const charsEl = q1('#profChars');
+    if (!top.length) {
+      charsEl.innerHTML = '<p class="prof-empty">还没有对局记录</p>';
+    } else {
+      const maxN = top[0].n || 1;
+      const totalN = s.topChars.reduce((a, b) => a + b.n, 0);
+      charsEl.innerHTML = top.map(t => {
+        return '<div class="prof-charrow">' +
+          '<span class="pcf">' + esc(t.country) + '</span>' +
+          '<span class="pcn">' + esc(t.name) + '</span>' +
+          '<span class="pcbar"><i style="width:' + (t.n / maxN * 100) + '%"></i></span>' +
+          '<span class="pcc">' + (t.n / totalN * 100).toFixed(0) + '%</span>' +
+          '</div>';
+      }).join('');
+    }
+  }
+
+  // 昵称保存
+  (function bindProfile() {
+    const btn = q1('#profSaveName');
+    const input = q1('#profName');
+    if (!btn || !input) return;
+    btn.addEventListener('click', () => {
+      const v = (input.value || '').trim();
+      IC.Profile.setName(v);
+      Sfx.click();
+      renderProfile();
+      const hint = q1('#profNameHint');
+      if (hint) {
+        hint.textContent = v ? '已保存：' + v : '昵称已清空（联机时使用默认名）';
+        hint.style.color = 'rgba(140,230,180,.85)';
+        setTimeout(() => {
+          hint.textContent = '昵称会用于联机房间显示';
+          hint.style.color = '';
+        }, 2600);
+      }
+    });
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') btn.click(); });
+  })();
+
   // ------------------------------------------------------------------ 结果
   function showResult() {
     const g = state.game;
@@ -3574,6 +4079,29 @@ window.onerror = function (msg, src, line, col) {
     const win = g.winner && g.winner.seat === 0;
     const w = g.winner;
     Sfx[win ? 'win' : 'doom']();
+
+    // 记录经验与战绩（同一局只记一次）
+    let exp = null;
+    if (!state.resultRecorded) {
+      state.resultRecorded = true;
+      try {
+        // 偏好角色以「实际用过的首发」为准，而不是选角时暂存的值
+        const meP = g.players[0];
+        const starterId = (meP && meP.chars && meP.chars[0] && meP.chars[0].id) || state.draft.starter;
+        exp = IC.Profile.record({
+          mode: 'single',
+          win: win,
+          difficulty: state.draft.diff,
+          char: starterId
+        });
+      } catch (e) { exp = null; }
+    }
+    const expHtml = exp
+      ? '<div class="r-exp">经验 <b>+' + exp.gain + '</b>' +
+        (exp.leveledUp ? '<span class="lvup">等级提升 → ' + exp.after.level + ' 级 · ' + exp.after.title + '</span>' : '') +
+        '</div>'
+      : '';
+
     const m = modal(
       '<div class="result">' +
       '<div class="r-kicker">' + (win ? 'THE CURTAIN FALLS · 你走出了地下室' : 'THE CURTAIN FALLS · 铁幕之下，无人幸免') + '</div>' +
@@ -3586,6 +4114,7 @@ window.onerror = function (msg, src, line, col) {
         '<div><b>' + g.stats.damage + '</b><span>造成伤害</span></div>' +
         '<div><b>' + g.players.filter(p => !p.alive).length + '</b><span>出局势力</span></div>' +
       '</div>' +
+      expHtml +
       '<div class="r-foot"><button class="btn btn-primary" data-again><b>再来一局</b><em>REMATCH</em></button>' +
       '<button class="btn btn-ghost" data-home><b>返回主菜单</b></button></div>' +
       '</div>',
@@ -3666,7 +4195,12 @@ window.onerror = function (msg, src, line, col) {
   });
 
   // dev hook
-  window.__ic = { startGame, state, get game() { return state.game; }, IC, ART, render: renderAll, next };
+  window.__ic = {
+    startGame, state, get game() { return state.game; }, IC, ART, render: renderAll, next,
+    // 供联机模块记录战绩：mode='online'
+    recordGame(o) { try { return IC.Profile.record(o); } catch (e) { return null; } },
+    renderProfile, showScreen
+  };
   window.__showSkillTip = showSkillTip;
   window.__hideSkillTip = hideSkillTip;
   window.__showScreen = showScreen;
@@ -5027,6 +5561,27 @@ window.onerror = function (msg, src, line, col) {
   function showOnlineResult(v) {
     var win = v.winner === net.seat;
     var w = v.players[v.winner];
+
+    // 记录联机战绩与经验（每局只记一次）
+    var exp = null;
+    if (!window.__onlineResultRecorded) {
+      window.__onlineResultRecorded = true;
+      try {
+        var uiApi = window.__ic;
+        var myP = v.players[net.seat];
+        var myChar = (myP && myP.chars && myP.chars[0] && myP.chars[0].id) ||
+                     (net.draft && net.draft.starter) || null;
+        if (uiApi && uiApi.recordGame) {
+          exp = uiApi.recordGame({ mode: 'online', win: win, char: myChar });
+        }
+      } catch (e) { exp = null; }
+    }
+    var expHtml = exp
+      ? '<div class="r-exp">经验 <b>+' + exp.gain + '</b>' +
+        (exp.leveledUp ? '<span class="lvup">等级提升 → ' + exp.after.level + ' 级 · ' + exp.after.title + '</span>' : '') +
+        '</div>'
+      : '';
+
     var layerEl = $('#modalLayer');
     layerEl.innerHTML = '<div class="modal result" style="width:660px"><div class="result">' +
       '<div class="r-kicker">THE CURTAIN FALLS</div>' +
@@ -5034,6 +5589,7 @@ window.onerror = function (msg, src, line, col) {
       '<div class="r-sub">' + (w ? esc(w.name) + ' 成为最后的幸存者' : '所有势力均已崩溃') + '</div>' +
       '<div class="r-stats"><div><b>' + v.round + '</b><span>轮数</span></div>' +
       '<div><b>' + v.players.filter(function (p) { return !p.alive; }).length + '</b><span>出局势力</span></div></div>' +
+      expHtml +
       '</div><div class="modal-foot" style="justify-content:center">' +
       '<button class="btn btn-primary" data-again><b>返回大厅</b><em>LOBBY</em></button>' +
       '<button class="btn btn-ghost" data-home><b>主菜单</b></button></div></div>';

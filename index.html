@@ -19,7 +19,7 @@
     <div class="menu-scan"></div>
     <div class="menu-radar"><i></i><i></i><i></i><span></span></div>
     <div class="menu-inner">
-      <div class="menu-kicker">A COLD WAR CARD GAME &nbsp;·&nbsp; 多人乱斗 &nbsp;·&nbsp; V1.1.5</div>
+      <div class="menu-kicker">A COLD WAR CARD GAME &nbsp;·&nbsp; 多人乱斗 &nbsp;·&nbsp; V1.1.6</div>
       <h1 class="menu-title">
         <span class="mt-cn">铁幕博弈</span>
         <span class="mt-sub">权柄与暗子</span>
@@ -29,6 +29,7 @@
       <div class="menu-actions">
         <button class="btn btn-primary" data-act="draft"><b>单人战役</b><em>SINGLE PLAYER</em></button>
         <button class="btn online-btn" id="btnOnline"><b>联机对战</b><em>ONLINE ROOM</em></button>
+        <button class="btn" data-act="profile"><b>我</b><em>PROFILE</em></button>
         <button class="btn" data-act="rules"><b>规则说明书</b><em>RULEBOOK</em></button>
       </div>
       <div class="menu-specs">
@@ -38,7 +39,7 @@
         <div><b>1</b><span>幸存者</span></div>
       </div>
       <div class="menu-foot">原案设计 · 《铁幕博弈：权柄与暗子》V1.0 &nbsp;|&nbsp; 数字复刻版 &nbsp;|&nbsp; <a class="m-link" href="mobile.html">手机横屏版 →</a></div>
-      <div class="menu-ver">v1.1.5 &nbsp;·&nbsp; 作者 MARQ &nbsp;·&nbsp; QQ 2707455947</div>
+      <div class="menu-ver">v1.1.6 &nbsp;·&nbsp; 作者 MARQ &nbsp;·&nbsp; QQ 2707455947</div>
     </div>
   </section>
 
@@ -81,6 +82,93 @@
         <div class="draft-cta">
           <button class="btn btn-primary" id="btnEnter" disabled><b>入局</b><em>ENTER THE ROOM</em></button>
           <button class="btn btn-ghost" data-act="menu">返回</button>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============================ 我的档案 ============================ -->
+  <section class="screen" id="screen-profile">
+    <div class="menu-bg"></div>
+    <div class="menu-vignette"></div>
+    <header class="draft-head">
+      <div class="draft-headleft">
+        <div class="dh-kicker">PROFILE / 个人档案</div>
+        <h2>我的档案</h2>
+      </div>
+    </header>
+    <div class="prof-wrap">
+      <div class="prof-main">
+        <div class="prof-card prof-id">
+          <div class="prof-avatar" id="profAvatar">?</div>
+          <div class="prof-idbox">
+            <label class="prof-label">玩家昵称</label>
+            <div class="prof-namerow">
+              <input id="profName" class="prof-input" maxlength="12" placeholder="输入昵称（最多 12 字）"/>
+              <button class="btn btn-primary" id="profSaveName"><b>保存</b></button>
+            </div>
+            <div class="prof-hint" id="profNameHint">昵称会用于联机房间显示</div>
+          </div>
+        </div>
+
+        <div class="prof-card prof-level">
+          <div class="prof-lvhead">
+            <div class="prof-lvnum"><b id="profLv">1</b><span>LEVEL</span></div>
+            <div class="prof-lvtitle">
+              <b id="profTitle">见习干事</b>
+              <em id="profTitleEn">INTERN</em>
+            </div>
+            <div class="prof-xp"><b id="profXp">0</b><span>经验</span></div>
+          </div>
+          <div class="prof-bar"><i id="profBar"></i></div>
+          <div class="prof-xpnote" id="profXpNote">距离下一级还需 50 经验</div>
+        </div>
+
+        <div class="prof-card">
+          <h4 class="prof-h4">战绩总览</h4>
+          <div class="prof-grid">
+            <div><b id="profTotalGames">0</b><span>总场数</span></div>
+            <div><b id="profSingleGames">0</b><span>单机场数</span></div>
+            <div><b id="profOnlineGames">0</b><span>联机场数</span></div>
+            <div><b id="profWinRate">—</b><span>总胜率</span></div>
+          </div>
+          <div class="prof-split">
+            <div class="prof-splitrow">
+              <span>单机</span>
+              <div class="prof-bar sm"><i id="profSingleBar"></i></div>
+              <b id="profSingleRate">—</b>
+            </div>
+            <div class="prof-splitrow">
+              <span>联机</span>
+              <div class="prof-bar sm"><i id="profOnlineBar"></i></div>
+              <b id="profOnlineRate">—</b>
+            </div>
+          </div>
+        </div>
+
+        <div class="prof-card">
+          <h4 class="prof-h4">难度分布（单机）</h4>
+          <div class="prof-diff" id="profDiff"></div>
+        </div>
+      </div>
+
+      <aside class="prof-side">
+        <div class="prof-card">
+          <h4 class="prof-h4">偏好角色</h4>
+          <div class="prof-chars" id="profChars"><p class="prof-empty">还没有对局记录</p></div>
+        </div>
+        <div class="prof-card">
+          <h4 class="prof-h4">经验规则</h4>
+          <ul class="prof-rules">
+            <li><span>单机 胜利</span><b>+5</b></li>
+            <li><span>单机 失败</span><b>+1</b></li>
+            <li><span>联机 胜利</span><b>+10</b></li>
+            <li><span>联机 失败</span><b>+3</b></li>
+          </ul>
+          <p class="prof-tip">等级上限 100。每级所需经验随等级递增。</p>
+        </div>
+        <div class="prof-cta">
+          <button class="btn btn-ghost" data-act="menu"><b>返回</b></button>
         </div>
       </aside>
     </div>
@@ -162,6 +250,7 @@
 <script src="js/engine.js"></script>
 <script src="js/ai.js"></script>
 <script src="js/art.js"></script>
+  <script src="js/profile.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/fit.js"></script>
 <script src="js/ux.js"></script>

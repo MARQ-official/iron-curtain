@@ -117,6 +117,7 @@
       showScreen('draft');
     }
     if (act === 'rules') openRules();
+    if (act === 'profile') { renderProfile(); showScreen('profile'); }
     if (act === 'menu') showScreen('menu');
   });
 
@@ -181,6 +182,9 @@
       humanChar: cfg.humanChar, humanSucc: cfg.humanSucc,
       difficulty: cfg.difficulty, seed: (Math.random() * 1e9) | 0, aiCount: 3
     });
+    state.resultRecorded = false;   // 新的一局，允许再记录一次经验
+    // 记住本局难度，结算时按它统计（再来一局也沿用）
+    if (cfg.difficulty) state.draft.diff = cfg.difficulty;
     state.logCursor = 0;
     state.mode = null;
     state.lastDiscard = null;
@@ -1007,6 +1011,88 @@
     };
   }
 
+  // ------------------------------------------------------------------ 我的档案
+  function renderProfile() {
+    const P = IC.Profile;
+    if (!P) return;
+    const s = P.stats();
+    const lv = s.level;
+
+    const nameEl = q1('#profName');
+    if (nameEl) nameEl.value = s.name || '';
+    const av = q1('#profAvatar');
+    if (av) av.textContent = (s.name || '?').slice(0, 1) || '?';
+
+    q1('#profLv').textContent = lv.level;
+    q1('#profTitle').textContent = lv.title;
+    q1('#profTitleEn').textContent = lv.titleEn;
+    q1('#profXp').textContent = lv.total;
+    q1('#profBar').style.width = (lv.max ? 100 : lv.pct).toFixed(1) + '%';
+    q1('#profXpNote').textContent = lv.max
+      ? '已满级（' + P.MAX_LEVEL + ' 级）'
+      : '距离下一级还需 ' + (lv.need - lv.cur) + ' 经验（' + lv.cur + ' / ' + lv.need + '）';
+
+    q1('#profTotalGames').textContent = s.total.games;
+    q1('#profSingleGames').textContent = s.single.games;
+    q1('#profOnlineGames').textContent = s.online.games;
+    q1('#profWinRate').textContent = s.total.games ? s.total.rate.toFixed(0) + '%' : '—';
+    q1('#profSingleRate').textContent = s.single.games ? s.single.rate.toFixed(0) + '%' : '—';
+    q1('#profOnlineRate').textContent = s.online.games ? s.online.rate.toFixed(0) + '%' : '—';
+    q1('#profSingleBar').style.width = (s.single.games ? s.single.rate : 0) + '%';
+    q1('#profOnlineBar').style.width = (s.online.games ? s.online.rate : 0) + '%';
+
+    // 难度分布
+    const diffNames = { recruit: '新兵', normal: '老练', iron: '铁幕' };
+    const diffMax = Math.max(1, ...Object.keys(diffNames).map(k => s.diff[k] || 0));
+    q1('#profDiff').innerHTML = Object.keys(diffNames).map(k => {
+      const n = s.diff[k] || 0;
+      return '<div class="prof-diffrow"><span>' + diffNames[k] + '</span>' +
+        '<div class="prof-bar sm"><i style="width:' + (n / diffMax * 100) + '%"></i></div>' +
+        '<b>' + n + ' 局</b></div>';
+    }).join('');
+
+    // 偏好角色（前 6）
+    const top = s.topChars.slice(0, 6);
+    const charsEl = q1('#profChars');
+    if (!top.length) {
+      charsEl.innerHTML = '<p class="prof-empty">还没有对局记录</p>';
+    } else {
+      const maxN = top[0].n || 1;
+      const totalN = s.topChars.reduce((a, b) => a + b.n, 0);
+      charsEl.innerHTML = top.map(t => {
+        return '<div class="prof-charrow">' +
+          '<span class="pcf">' + esc(t.country) + '</span>' +
+          '<span class="pcn">' + esc(t.name) + '</span>' +
+          '<span class="pcbar"><i style="width:' + (t.n / maxN * 100) + '%"></i></span>' +
+          '<span class="pcc">' + (t.n / totalN * 100).toFixed(0) + '%</span>' +
+          '</div>';
+      }).join('');
+    }
+  }
+
+  // 昵称保存
+  (function bindProfile() {
+    const btn = q1('#profSaveName');
+    const input = q1('#profName');
+    if (!btn || !input) return;
+    btn.addEventListener('click', () => {
+      const v = (input.value || '').trim();
+      IC.Profile.setName(v);
+      Sfx.click();
+      renderProfile();
+      const hint = q1('#profNameHint');
+      if (hint) {
+        hint.textContent = v ? '已保存：' + v : '昵称已清空（联机时使用默认名）';
+        hint.style.color = 'rgba(140,230,180,.85)';
+        setTimeout(() => {
+          hint.textContent = '昵称会用于联机房间显示';
+          hint.style.color = '';
+        }, 2600);
+      }
+    });
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') btn.click(); });
+  })();
+
   // ------------------------------------------------------------------ 结果
   function showResult() {
     const g = state.game;
@@ -1014,6 +1100,29 @@
     const win = g.winner && g.winner.seat === 0;
     const w = g.winner;
     Sfx[win ? 'win' : 'doom']();
+
+    // 记录经验与战绩（同一局只记一次）
+    let exp = null;
+    if (!state.resultRecorded) {
+      state.resultRecorded = true;
+      try {
+        // 偏好角色以「实际用过的首发」为准，而不是选角时暂存的值
+        const meP = g.players[0];
+        const starterId = (meP && meP.chars && meP.chars[0] && meP.chars[0].id) || state.draft.starter;
+        exp = IC.Profile.record({
+          mode: 'single',
+          win: win,
+          difficulty: state.draft.diff,
+          char: starterId
+        });
+      } catch (e) { exp = null; }
+    }
+    const expHtml = exp
+      ? '<div class="r-exp">经验 <b>+' + exp.gain + '</b>' +
+        (exp.leveledUp ? '<span class="lvup">等级提升 → ' + exp.after.level + ' 级 · ' + exp.after.title + '</span>' : '') +
+        '</div>'
+      : '';
+
     const m = modal(
       '<div class="result">' +
       '<div class="r-kicker">' + (win ? 'THE CURTAIN FALLS · 你走出了地下室' : 'THE CURTAIN FALLS · 铁幕之下，无人幸免') + '</div>' +
@@ -1026,6 +1135,7 @@
         '<div><b>' + g.stats.damage + '</b><span>造成伤害</span></div>' +
         '<div><b>' + g.players.filter(p => !p.alive).length + '</b><span>出局势力</span></div>' +
       '</div>' +
+      expHtml +
       '<div class="r-foot"><button class="btn btn-primary" data-again><b>再来一局</b><em>REMATCH</em></button>' +
       '<button class="btn btn-ghost" data-home><b>返回主菜单</b></button></div>' +
       '</div>',
@@ -1106,7 +1216,12 @@
   });
 
   // dev hook
-  window.__ic = { startGame, state, get game() { return state.game; }, IC, ART, render: renderAll, next };
+  window.__ic = {
+    startGame, state, get game() { return state.game; }, IC, ART, render: renderAll, next,
+    // 供联机模块记录战绩：mode='online'
+    recordGame(o) { try { return IC.Profile.record(o); } catch (e) { return null; } },
+    renderProfile, showScreen
+  };
   window.__showSkillTip = showSkillTip;
   window.__hideSkillTip = hideSkillTip;
   window.__showScreen = showScreen;

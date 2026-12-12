@@ -146,6 +146,36 @@ check('首页包含作者 MARQ 与联系方式', () => {
     ? true : '首页缺少作者/QQ 信息';
 });
 
+// ---------------------------------------------------------------- 6
+console.log('\n【玩家档案】');
+check('js/profile.js 存在', () => fs.existsSync(path.join(ROOT, 'js', 'profile.js')) ? true : '缺少 profile.js');
+check('index.html 引用 profile.js', () => indexHtml.indexOf('js/profile.js') >= 0 ? true : '未引用 profile.js');
+check('首页有「我」入口', () => indexHtml.indexOf('data-act="profile"') >= 0 ? true : '缺少 data-act="profile" 按钮');
+check('档案页关键元素齐全', () => {
+  const need = ['screen-profile', 'profName', 'profLv', 'profBar', 'profTotalGames',
+    'profSingleRate', 'profOnlineRate', 'profDiff', 'profChars', 'profSaveName'];
+  const missing = need.filter(id => indexHtml.indexOf('id="' + id + '"') < 0);
+  return missing.length ? '缺少元素：' + missing.join('、') : true;
+});
+check('档案模块已加载（IC.Profile 可导出）', () => {
+  const src = read('js/profile.js');
+  return /IC\.Profile\s*=/.test(src) ? true : 'profile.js 未挂到 IC.Profile';
+});
+check('经验规则与需求一致（单机 5/1，联机 10/3）', () => {
+  const src = read('js/profile.js');
+  const m = src.match(/singleWin:\s*(\d+),\s*singleLose:\s*(\d+),\s*onlineWin:\s*(\d+),\s*onlineLose:\s*(\d+)/);
+  if (!m) return '找不到 XP 规则常量';
+  const got = [m[1], m[2], m[3], m[4]].join('/');
+  return got === '5/1/10/3' ? true : '规则不符：' + got + '（应为 5/1/10/3）';
+});
+check('结算界面会记录经验', () => {
+  const uiSrc = read('js/ui.js');
+  const netSrc = fs.existsSync(path.join(ROOT, 'js', 'net.js')) ? read('js/net.js') : '';
+  const single = /IC\.Profile\.record\(/.test(uiSrc);
+  const online = /recordGame\(/.test(netSrc) || /IC\.Profile\.record\(/.test(netSrc);
+  return (single && online) ? true : '单机 ' + (single ? '✓' : '✗') + ' / 联机 ' + (online ? '✓' : '✗');
+});
+
 // ---------------------------------------------------------------- 汇总
 console.log('\n' + '-'.repeat(52));
 console.log('通过 ' + passes + ' 项' + (fails ? '，失败 ' + fails + ' 项' : ''));
