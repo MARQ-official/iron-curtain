@@ -128,11 +128,15 @@ console.log('\n【版本号一致性】');
 const vIndex = (indexHtml.match(/V(\d+\.\d+\.\d+)/) || [])[1];
 const vFoot = (indexHtml.match(/v(\d+\.\d+\.\d+)\s*&nbsp;·&nbsp;\s*作者/) || [])[1];
 const vApk = (manifest.match(/android:versionName="([^"]+)"/) || [])[1];
+const pkgJson = JSON.parse(read('package.json'));
+const vPkg = pkgJson.version;
 check('index.html 顶部版本存在', () => vIndex ? true : '未找到 Vx.y.z');
 check('首页右下角版本文本存在', () => vFoot ? true : '未找到 vx.y.z 作者行');
-check('APK versionName 与网页一致  (' + vIndex + ' / ' + vFoot + ' / ' + vApk + ')', () => {
-  if (!vIndex || !vFoot || !vApk) return '有版本号缺失';
-  return (vIndex === vFoot && vFoot === vApk) ? true : '不一致：网页顶部 ' + vIndex + '，右下角 ' + vFoot + '，APK ' + vApk;
+check('package.json 有 version', () => vPkg ? true : '缺少 version 字段');
+check('四处版本号一致  (' + vIndex + ' / ' + vFoot + ' / ' + vApk + ' / ' + vPkg + ')', () => {
+  if (!vIndex || !vFoot || !vApk || !vPkg) return '有版本号缺失';
+  if (vIndex === vFoot && vFoot === vApk && vApk === vPkg) return true;
+  return '不一致：网页顶部 ' + vIndex + '，右下角 ' + vFoot + '，APK ' + vApk + '，package.json ' + vPkg;
 });
 
 // ---------------------------------------------------------------- 5

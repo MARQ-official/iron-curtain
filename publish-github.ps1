@@ -142,6 +142,10 @@ try { $me = Api-Get '/user' } catch {
     Show-Info ("Token check failed.`n`n" + $_.Exception.Message + "`n`nCommon causes: typo, expired, or [repo] scope not checked.") 'Error'
     exit 1
 }
+$version = '1.0.0'
+$pkgPath = Join-Path $root 'package.json'
+if (Test-Path $pkgPath) { try { $version = (Get-Content $pkgPath -Raw | ConvertFrom-Json).version } catch { } }
+
 $owner = $me.login
 Write-Host ('Signed in as ' + $owner)
 
@@ -222,7 +226,7 @@ $newTree = Api-Send 'POST' ('/repos' + $repoPath + '/git/trees') @{ tree = $tree
 
 # ---------------------------------------------------------------- commit + move branch
 $commitBody = @{
-    message = 'Iron Curtain v1.1.3 - 8 characters, dual-character rotation, room-code multiplayer'
+    message = ('Iron Curtain v' + $version + ' - 8 characters, dual-character rotation, room-code multiplayer')
     tree    = $newTree.sha
     parents = @($parentSha)
 }
