@@ -43,7 +43,7 @@ function serveStatic(req, res) {
   let urlPath = decodeURIComponent((req.url || '/').split('?')[0]);
   if (urlPath === '/' || urlPath === '') urlPath = '/index.html';
   // 只允许访问白名单目录，防止目录穿越
-  const allowed = ['/index.html', '/mobile.html', '/game.html', '/package.json'];
+  const allowed = ['/index.html', '/mobile.html', '/game.html', '/game-online.html', '/mobile-single.html', '/package.json'];
   const prefixes = ['/css/', '/js/', '/assets/', '/screenshots/'];
   const ok = allowed.indexOf(urlPath) >= 0 || prefixes.some((p) => urlPath.indexOf(p) === 0);
   if (!ok) { res.writeHead(404); res.end('not found'); return; }
