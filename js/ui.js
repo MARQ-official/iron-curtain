@@ -109,7 +109,13 @@
     if (!btn) return;
     Sfx.click();
     const act = btn.dataset.act;
-    if (act === 'draft') { renderDraft(); showScreen('draft'); }
+    if (act === 'draft') {
+      // 每次进入选角都从空白开始，不沿用上一局的选择（难度偏好保留）
+      state.draft.starter = null;
+      state.draft.succ = null;
+      renderDraft();
+      showScreen('draft');
+    }
     if (act === 'rules') openRules();
     if (act === 'menu') showScreen('menu');
   });

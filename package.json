@@ -1,6 +1,6 @@
 {
   "name": "iron-curtain",
-  "version": "1.1.4",
+  "version": "1.1.5",
   "private": true,
   "description": "铁幕博弈：权柄与暗子 · 网页版（单机 + 房间号联机）",
   "main": "server/server.js",
