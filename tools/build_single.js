@@ -71,8 +71,6 @@ html = html.replace('<script src="js/net.js"></script>', '<script>\n' + netJs + 
 html = html.replace('<script src="js/net-skills.js"></script>', '<script>\n' + netSkillsJs + '\n</script>');
 html = html.replace('<script src="js/seats.js"></script>', '<script>\n' + seatsJs + '\n</script>');
 
-// game-online.html 与 game.html 内容一致，保留旧文件名以兼容已有链接
-const onlineHtml = html;
 
 // 单文件里 localStorage 的读写全部包在 try 里
 html = html.split('localStorage.getItem(\'ic_sound\')').join('(function(){try{return localStorage.getItem(\'ic_sound\')}catch(e){return null}})()');
@@ -82,5 +80,3 @@ html = html.split("localStorage.setItem('ic_sound', state.sound ? '1' : '0');")
 fs.writeFileSync(path.join(ROOT, 'game.html'), html, 'utf8');
 console.log('game.html', (Buffer.byteLength(html, 'utf8') / 1024).toFixed(0) + 'KB');
 
-fs.writeFileSync(path.join(ROOT, 'game-online.html'), onlineHtml, 'utf8');
-console.log('game-online.html', (Buffer.byteLength(onlineHtml, 'utf8') / 1024).toFixed(0) + 'KB');

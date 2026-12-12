@@ -725,3 +725,6 @@ h1, h2, h3, h4, p, ol, ul { margin: 0; padding: 0; list-style: none; }
 .draft-headleft { display: flex; flex-direction: column; }
 #screen-profile .draft-head { padding-bottom: 18px; }
 #screen-profile .prof-wrap { padding-top: 18px; }
+
+/* 复制成功的提示（绿色） */
+.toast.ok { border-color: rgba(120,220,160,.5); color: #c6f4d8; }

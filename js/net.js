@@ -12,10 +12,12 @@
   var IC = window.IC, ART = window.ART;
 
   /* ======================================================================
-   * 默认联机服务器（改这里就能换服务器，不用玩家去填）
-   *   留空 '' = 连当前网页所在主机（用 node server/server.js 同机部署时用）
+   * 默认联机服务器
+   *   留空 '' = 不预设。玩家靠「邀请链接」或自己填房主地址进入。
+   *   若以后有固定的公共服务器，把它填在这里即可（例如 '1.2.3.4:6642'），
+   *   玩家就完全不用填地址了。
    * ==================================================================== */
-  var DEFAULT_SERVER = '39.102.139.25:6642';
+  var DEFAULT_SERVER = '';
 
   function $(s, r) { return (r || document).querySelector(s); }
   function qAll(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
@@ -311,35 +313,36 @@
 
   function mainHtml() {
     var cur = activeUrl();
+    var preCode = roomFromUrl();
     return '<p style="color:rgba(160,195,205,.7);font-size:11px;margin-top:0">' +
       '输入昵称后创建房间，把 4 位房号发给朋友即可一起玩。支持 2–5 人，人不够可以用电脑补位。</p>' +
       '<div class="icn-row"><label>昵称</label><input class="icn-input" id="icnName" maxlength="12" value="' + esc(localStorageName()) + '"/></div>' +
-      '<div class="icn-row"><label>房号</label><input class="icn-input" id="icnCode" maxlength="4" placeholder="加入时输入 4 位房号"/></div>' +
+      '<div class="icn-row"><label>房号</label><input class="icn-input" id="icnCode" maxlength="4" placeholder="加入时输入 4 位房号" value="' + esc(preCode) + '"/></div>' +
       '<div class="icn-actions">' +
         '<button class="btn btn-primary" id="icnCreate"><b>创建房间</b><em>CREATE</em></button>' +
         '<button class="btn" id="icnJoin"><b>加入房间</b><em>JOIN</em></button>' +
       '</div>' +
       '<div id="icnStatus" style="font-size:11px;margin-top:8px;color:rgba(160,195,205,.6)"></div>' +
       '<div id="icnErr" style="color:#ffb08a;font-size:11px;margin-top:6px;min-height:16px"></div>' +
-      // 服务器地址默认收起，普通玩家不用管
+      // 服务器地址默认收起，普通玩家不用管；要连别人主机时点开填 IP:端口
       '<details id="icnServerBox" style="margin-top:12px">' +
         '<summary style="cursor:pointer;font-size:10px;letter-spacing:.08em;color:rgba(140,180,195,.45)">' +
-          '服务器：' + esc(cur ? cur.replace(/^wss?:\/\//, '') : '未设置') + '（点此更换）' +
+          '联机服务器：' + esc(cur ? cur.replace(/^wss?:\/\//, '') : '未设置（用邀请链接或在此填写）') + '（点此修改）' +
         '</summary>' +
         '<div class="icn-row" style="margin-top:8px"><label>地址</label>' +
-          '<input class="icn-input" id="icnServer" placeholder="留空=默认服务器" value="' + esc(savedAddr()) + '"/>' +
+          '<input class="icn-input" id="icnServer" placeholder="例如 192.168.1.5:6642 或 域名:端口" value="' + esc(savedAddr()) + '"/>' +
         '</div>' +
         '<div style="font-size:10px;color:rgba(140,180,195,.45);margin-top:6px">' +
-          '留空则使用内置服务器。修改后需重新打开联机大厅生效。</div>' +
+          '填房主的 IP:端口 就能进他的房间；留空则用内置服务器。改完请重新打开联机大厅。</div>' +
       '</details>';
   }
 
-  // 连不上时的提示：有内置服务器就别说「去填地址」
+  // 连不上时的提示
   function defaultHint() {
     if (DEFAULT_SERVER) {
       return '连不上服务器（' + DEFAULT_SERVER + '），可能服务器未开或网络不通';
     }
-    return '未连接 —— 请在「服务器」里填地址（例如 ws://1.2.3.4:6642）';
+    return '未连接 —— 请向房主要「邀请链接」，或在下方填房主的 IP:端口';
   }
 
   function setStatus(text, ok) {
@@ -352,6 +355,57 @@
   // 房间里显示连的是哪台服务器（file:// 打开时 location.origin 是空的，不能直接用它）
   // 当前实际连着的地址；没连过就退回「将要连的地址」
   function activeUrl() { return net.url || wsUrl() || ''; }
+
+  // 生成邀请文本：网页版给「链接 + 房号」，单文件版（file://）给「服务器地址 + 房号」
+  function inviteText() {
+    var u = (activeUrl() || '').replace(/^wss?:\/\//, '');
+    var code = net.code || '';
+    var isFile = location.protocol === 'file:';
+    if (isFile) {
+      return '【铁幕博弈】联机房间 ' + code + '\n服务器：' + u +
+        '\n（打开游戏 → 联机对战 → 点「服务器」填上面的地址 → 输入房号 ' + code + '）';
+    }
+    var base = location.href.split('?')[0].split('#')[0];
+    var link = base + '?ws=' + encodeURIComponent(u) + '&room=' + encodeURIComponent(code);
+    return '【铁幕博弈】联机房间 ' + code + '\n点开直接加入：' + link;
+  }
+
+  function copyText(text, okMsg) {
+    function done() { toast(okMsg || '已复制到剪贴板', 'ok'); }
+    function fallback() {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        done();
+      } catch (e) {
+        // 实在复制不了就把内容显示出来让用户手抄
+        window.prompt('复制下面的内容发给朋友：', text);
+      }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else fallback();
+  }
+
+  function copyInvite() {
+    copyText(inviteText(), '邀请已复制，发给朋友即可');
+  }
+
+  // 从网址里带出房号：?room=1234 或 #room=1234
+  function roomFromUrl() {
+    var v = '';
+    try { v = new URLSearchParams(location.search).get('room') || ''; } catch (e) { v = ''; }
+    if (!v) {
+      var m = String(location.hash || '').match(/room=(\d{4})/);
+      if (m) v = m[1];
+    }
+    return /^\d{4}$/.test(v) ? v : '';
+  }
 
   function serverLabel() {
     var u = activeUrl();
@@ -463,7 +517,9 @@
         '<div style="display:flex;align-items:center;gap:16px;margin-bottom:10px">' +
           '<div class="icn-code">' + esc(st.code) + '</div>' +
           '<div style="font-size:11px;color:rgba(160,195,205,.7)">把房号发给朋友' +
-            '<br><span style="color:#7ad4e8">服务器 ' + esc(serverLabel()) + '</span></div>' +
+            '<br><span style="color:#7ad4e8">服务器 ' + esc(serverLabel()) + '</span>' +
+            '<br><button class="btn btn-ghost" id="icnInvite" style="margin-top:8px;padding:5px 12px"><b>复制邀请</b></button>' +
+          '</div>' +
         '</div>' +
         '<div class="icn-seats">' + seatHtml + '</div>' +
         myChars + ctrl +
@@ -477,6 +533,8 @@
       '</div></div>';
 
     l.querySelector('[data-x]').onclick = function () { closeLayer(); };
+    var invite = $('#icnInvite');
+    if (invite) invite.onclick = function () { copyInvite(); };
     var ready = $('#icnReady');
     if (ready) ready.onclick = function () { sendObj({ t: 'ready', ready: !me.ready, name: me.name }); };
     var start = $('#icnStart');
