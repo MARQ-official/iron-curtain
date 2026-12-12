@@ -123,6 +123,9 @@
     }
     if (!override) override = savedAddr();
     if (override) return normalizeAddr(override);
+    // 用 file:// 打开（单文件版 / APK）且没配地址时，location.host 是空的，
+    // 不能拼出 "ws:///ws" 这种无效地址 —— 返回空串，让调用方提示用户去填地址。
+    if (!location.host) return '';
     var p = location.protocol === 'https:' ? 'wss://' : 'ws://';
     return p + location.host + '/ws';
   }
@@ -130,12 +133,11 @@
   function probe(cb) {
     if (window.__IC_NO_SERVER) { cb(false); return; }
     if (!window.WebSocket) { cb(false); return; }
-    // 配过地址就不受 file:// 或空 host 限制（APK / 本地文件要连远端服务器）
-    var configured = window.__IC_WS_URL || savedAddr();
-    if (!configured && (!location.host || location.protocol === 'file:')) { cb(false); return; }
+    var url = wsUrl();
+    if (!url) { cb(false); return; }
     var done = false;
     var sock;
-    try { sock = new WebSocket(wsUrl()); } catch (e) { cb(false); return; }
+    try { sock = new WebSocket(url); } catch (e) { cb(false); return; }
     var timer = setTimeout(function () {
       if (done) return;
       done = true;
@@ -147,6 +149,7 @@
       done = true;
       clearTimeout(timer);
       net.ws = sock;
+      net.url = url;
       net.online = true;
       bindSocket(sock);
       cb(true);
@@ -163,8 +166,10 @@
   function ensureSocket(cb) {
     if (net.ws && net.ws.readyState === 1) { cb(true); return; }
     if (window.__IC_NO_SERVER || !window.WebSocket) { cb(false); return; }
+    var url = wsUrl();
+    if (!url) { cb(false); return; }   // 还没填服务器地址
     var sock;
-    try { sock = new WebSocket(wsUrl()); } catch (e) { cb(false); return; }
+    try { sock = new WebSocket(url); } catch (e) { cb(false); return; }
     var done = false;
     var timer = setTimeout(function () {
       if (done) return;
@@ -177,6 +182,7 @@
       done = true;
       clearTimeout(timer);
       net.ws = sock;
+      net.url = url;
       net.online = true;
       bindSocket(sock);
       cb(true);
@@ -319,9 +325,12 @@
   }
 
   // 房间里显示连的是哪台服务器（file:// 打开时 location.origin 是空的，不能直接用它）
+  // 当前实际连着的地址；没连过就退回「将要连的地址」
+  function activeUrl() { return net.url || wsUrl() || ''; }
+
   function serverLabel() {
-    var u = wsUrl();
-    return u.replace(/^wss?:\/\//, '');
+    var u = activeUrl();
+    return u ? u.replace(/^wss?:\/\//, '') : '未设置';
   }
 
   function localStorageName() {
@@ -353,7 +362,7 @@
           setStatus('连不上服务器，请检查地址与服务器是否已启动', false);
           return;
         }
-        setStatus('已连接 ' + wsUrl(), true);
+        setStatus('已连接 ' + activeUrl(), true);
         fn();
       });
     }
@@ -1016,7 +1025,12 @@
   function connectSilently() {
     if (net.ws && net.ws.readyState === 1) {
       var el = $('#icnStatus');
-      if (el) setStatus('已连接 ' + wsUrl(), true);
+      if (el) setStatus('已连接 ' + activeUrl(), true);
+      return;
+    }
+    if (!wsUrl()) {
+      var e0 = $('#icnStatus');
+      if (e0) setStatus('未连接 —— 请在「服务器」里填地址（例如 ws://1.2.3.4:6642）', false);
       return;
     }
     var seq = ++connSeq;
@@ -1024,7 +1038,7 @@
       if (seq !== connSeq) return;   // 丢弃过期回调，避免覆盖新状态
       var e2 = $('#icnStatus');
       if (!e2) return;
-      if (ok) setStatus('已连接 ' + wsUrl(), true);
+      if (ok) setStatus('已连接 ' + activeUrl(), true);
       else setStatus('未连接 —— 请在「服务器」里填地址（例如 ws://1.2.3.4:6642）', false);
     });
   }
