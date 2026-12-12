@@ -126,10 +126,11 @@
     return scheme + (v.indexOf('/') >= 0 ? v : v + '/ws');
   }
   function wsUrl() {
-    var override = window.__IC_WS_URL || '';
-    if (!override) {
-      try { override = new URLSearchParams(location.search).get('ws') || ''; } catch (e) { override = ''; }
-    }
+    // 优先级：邀请链接里的 ?ws= 最高 —— 别人发来的链接必须能覆盖本地记录，
+    // 否则玩家填过一次地址后，再点别人的邀请就进不去了。
+    var fromUrl = '';
+    try { fromUrl = new URLSearchParams(location.search).get('ws') || ''; } catch (e) { fromUrl = ''; }
+    var override = fromUrl || window.__IC_WS_URL || '';
     if (!override) override = savedAddr();
     if (!override) override = DEFAULT_SERVER;
     if (override) return normalizeAddr(override);
@@ -178,6 +179,12 @@
     if (window.__IC_NO_SERVER || !window.WebSocket) { cb(false); return; }
     var url = wsUrl();
     if (!url) { cb(false); return; }   // 还没填服务器地址
+    // https 页面只能连 wss，连 ws 会被浏览器直接拦掉，提前给出可读的原因
+    if (location.protocol === 'https:' && /^ws:\/\//i.test(url)) {
+      net.lastError = 'MIXED';
+      cb(false);
+      return;
+    }
     var sock;
     try { sock = new WebSocket(url); } catch (e) { cb(false); return; }
     var done = false;
@@ -193,6 +200,7 @@
       clearTimeout(timer);
       net.ws = sock;
       net.url = url;
+      net.lastError = null;
       net.online = true;
       bindSocket(sock);
       cb(true);
@@ -339,6 +347,10 @@
 
   // 连不上时的提示
   function defaultHint() {
+    if (net.lastError === 'MIXED') {
+      return '页面是 https，只能连加密的 wss://。请让房主用 Cloudflare 隧道（自带 https），' +
+        '或改用不加密的 http 页面打开游戏。';
+    }
     if (DEFAULT_SERVER) {
       return '连不上服务器（' + DEFAULT_SERVER + '），可能服务器未开或网络不通';
     }
