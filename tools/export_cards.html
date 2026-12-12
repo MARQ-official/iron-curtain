@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<base href="../">
+<title>铁幕博弈 · 卡面导出</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  html, body { background: #050a0f; margin: 0; overflow: visible; height: auto; }
+  body { padding: 50px 60px; }
+  .exp-grid { display: flex; flex-wrap: wrap; gap: 44px 46px; align-items: flex-start; }
+  .exp { position: relative; zoom: 3.9; width: 138px; }
+  .exp.portrait { zoom: 1.9; width: 240px; height: 340px; }
+  .exp .card {
+    position: relative; left: auto; top: auto; bottom: auto; margin: 0;
+    transform: none !important; transition: none; box-shadow: 0 0 0 1px rgba(140,205,228,.1);
+  }
+  .exp .card.back { background: #08131c url("assets/card_back.jpg") center / cover; }
+  .exp .card.back::after {
+    content: ""; position: absolute; inset: 5px; border: 1px solid rgba(150,220,240,.35);
+    box-shadow: inset 0 0 60px rgba(0,0,0,.65); pointer-events: none;
+  }
+  .exp .portrait-svg { width: 240px; height: 340px; display: block; }
+  .exp .portrait-svg svg { width: 100%; height: 100%; display: block; }
+</style>
+</head>
+<body>
+<div class="exp-grid" id="grid"></div>
+<script src="engine.js"></script>
+<script src="art.js"></script>
+<script>
+  const grid = document.getElementById('grid');
+  IC.CARD_ORDER.forEach(t => {
+    const m = IC.CARDS[t];
+    const d = document.createElement('div');
+    d.className = 'exp';
+    d.dataset.name = m.name;
+    d.innerHTML = '<div class="card">' +
+      '<div class="c-head"><span class="c-en">' + m.en + '</span><span class="c-name">' + m.name + '</span>' +
+      '<span class="c-kind' + (m.cat === 'elite' ? ' elite' : '') + '">' + (m.cat === 'elite' ? '战略' : '基础') + '</span></div>' +
+      '<div class="c-art">' + ART.cardArt(t) + '</div>' +
+      '<div class="c-text">' + m.desc.replace(/(【[^】]+】)/g, '<b>$1</b>') + '</div>' +
+      '</div>';
+    grid.appendChild(d);
+  });
+
+  const back = document.createElement('div');
+  back.className = 'exp';
+  back.dataset.name = '卡背';
+  back.innerHTML = '<div class="card back"></div>';
+  grid.appendChild(back);
+
+  window.__exports = Array.from(document.querySelectorAll('[data-name]')).map(el => {
+    const r = el.getBoundingClientRect();
+    return { name: el.dataset.name, x: r.left, y: r.top, width: r.width, height: r.height };
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,222 @@
+/* =========================================================================
+ * 铁幕博弈 · 手机横屏版布局（960 × 432 设计稿，等比缩放到手机）
+ * 组件样式来自 style.css，这里只重排尺寸与位置
+ * ========================================================================= */
+html, body { overflow: hidden; }
+.stage { width: 960px; height: 432px; }
+
+/* ---------------- 顶栏 ---------------- */
+.topbar { height: 30px; padding: 0 8px; }
+.brand-cn { font-size: 13px; letter-spacing: .16em; }
+.brand-en { display: none; }
+.turnbar { gap: 8px; }
+.turn-round { font-size: 8px; letter-spacing: .1em; }
+.turn-round b { font-size: 11px; }
+.turn-who { font-size: 11px; padding: 0 8px; letter-spacing: .08em; }
+.turn-phase { font-size: 8px; letter-spacing: .14em; }
+.tools { gap: 4px; }
+.iconbtn { width: 22px; height: 22px; font-size: 9px; }
+.board { inset: 30px 0 0; }
+
+/* ---------------- 桌面 ---------------- */
+.table { left: 176px; top: 34px; width: 608px; height: 252px; }
+.table-rings i:nth-child(1) { width: 170px; height: 170px; }
+.table-rings i:nth-child(2) { width: 300px; height: 300px; }
+.table-rings i:nth-child(3) { width: 440px; height: 440px; }
+.table-core { width: 190px; top: 68%; }
+.core-kicker { display: none; }
+.core-round b { font-size: 30px; }
+.core-round span { font-size: 6px; letter-spacing: .22em; }
+.core-phase { margin-top: 2px; font-size: 8px; letter-spacing: .18em; }
+.core-order { margin-top: 6px; gap: 4px; }
+.core-order i { width: 5px; height: 5px; }
+
+.pile { bottom: 30px; width: 54px; }
+.pile#deckPile { right: 28px; }
+.pile.discard { right: 96px; }
+.pile-cards { height: 76px; }
+.pile-cards i { border-radius: 3px; }
+.pile-meta { margin-top: 2px; font-size: 7px; letter-spacing: .06em; }
+.pile-meta b { font-size: 11px; }
+.discard-top { height: 76px; }
+.discard-top .mini-card { width: 50px; height: 70px; }
+.discard-top .mini-card .mc-art { height: 40px; }
+.discard-top .mini-card .mc-name { font-size: 7px; padding: 1px 0; }
+
+/* ---------------- 对手座位（围着桌子） ---------------- */
+.seat { width: 128px; }
+.seat.s1 { left: 38px; top: 68px; }
+.seat.s2 { left: 50%; top: 2px; transform: translateX(-50%); }
+.seat.s3 { right: 38px; top: 68px; }
+.seat .bench { display: none; }
+.seat .pcard { box-shadow: 0 8px 18px rgba(0,0,0,.6); }
+.pc-art { height: 116px; }
+.pc-vitals { padding: 3px 5px 2px; }
+.pc-foot { padding: 1px 5px 5px; }
+.pc-name { padding: 5px 5px 4px; gap: 3px; }
+.pc-name b { font-size: 13px; letter-spacing: .02em; }
+.pc-flag { font-size: 7px; padding: 0 2px; }
+.pc-name em { font-size: 7px; letter-spacing: 0; }
+.pc-vitals { padding: 4px 5px; gap: 4px; }
+.vital-lab { width: 20px; font-size: 7px; letter-spacing: 0; }
+.pc-vitals .pip { width: 6px; height: 6px; }
+.pc-vitals .pips { gap: 2px; }
+.pc-foot { padding: 0 5px 5px; gap: 4px; }
+.badge-pow { padding: 1px 4px 0; }
+.badge-pow b { font-size: 13px; }
+.badge-pow span { font-size: 6px; letter-spacing: 0; }
+.badge-hand { font-size: 7px; gap: 2px; }
+.badge-hand b { font-size: 10px; }
+.badge-hand .ic { width: 9px; height: 9px; }
+.badge-bench { font-size: 6px; padding: 0 2px; letter-spacing: 0; }
+.skill-chip { left: 4px; top: 4px; font-size: 6.5px; padding: 1px 4px; gap: 3px; }
+.status-row { right: 4px; top: 4px; gap: 2px; }
+.st-chip { font-size: 6px; padding: 1px 3px; gap: 2px; }
+.st-chip .ic { width: 8px; height: 8px; }
+.stamp { font-size: 16px; padding: 2px 6px; border-width: 2px; }
+.stamp.out { font-size: 14px; }
+
+/* ---------------- 自己 ---------------- */
+.self { left: 3px; bottom: 3px; width: 198px; }
+.self-top { padding: 6px 6px 3px; gap: 6px; }
+.self-photo { width: 54px; height: 72px; }
+.self-name b { font-size: 14px; }
+.self-flag { font-size: 7px; padding: 0 2px; }
+.self-title { font-size: 7px; letter-spacing: 0; margin: 2px 0 4px; max-width: 120px; }
+.self-meta .vital-row { margin-bottom: 3px; }
+.self-meta .vital-lab { width: 20px; font-size: 6.5px; }
+.self-meta .pip.big { width: 6px; height: 6px; }
+.self-meta .pips { gap: 2px; }
+.power-box { top: 2px; }
+.power-box .pnum { font-size: 17px; }
+.power-box .plab { font-size: 6px; letter-spacing: .1em; }
+.self-skills { padding: 3px 5px; gap: 2px; }
+.skill-btn { padding: 2px 4px; gap: 4px; }
+.skill-btn .sk-name { font-size: 9px; letter-spacing: .04em; }
+.skill-btn .sk-desc { display: none; }
+.skill-btn .sk-tag { font-size: 6px; letter-spacing: 0; }
+.self-bench { margin: 0 5px 5px; padding: 2px 4px; gap: 4px; }
+.self-bench .sb-art { width: 16px; height: 21px; }
+.self-bench .sb-info { font-size: 6.5px; }
+.self-bench .sb-info b { font-size: 7px; }
+.self .status-row { padding: 0 6px 3px; }
+
+/* ---------------- 手牌 ---------------- */
+.hand { bottom: 0; height: 150px; }
+.card { width: 66px; height: 92px; margin-left: -33px; border-radius: 4px; }
+.card .c-head { height: 16px; }
+.card .c-name { font-size: 10px; letter-spacing: .08em; }
+.card .c-en { display: none; }
+.card .c-kind { font-size: 5px; padding: 0 2px; top: 2px; right: 2px; letter-spacing: 0; }
+.card .c-art { height: 50px; }
+.card .c-text { display: none; }
+.card .c-cost { display: none; }
+.card:hover { transform: translate(var(--fx, 0px), calc(var(--fy, 0px) - 16px)) rotate(0deg) scale(1.22); }
+.card.sel { transform: translate(var(--fx, 0px), calc(var(--fy, 0px) - 18px)) rotate(0deg) scale(1.04); }
+.hand .card .c-head .c-name { text-shadow: none; }
+
+/* ---------------- 提示 / 按钮 / 战报 ---------------- */
+.legend { display: none; }
+.hintbar { left: 210px; right: 236px; bottom: 156px; height: 24px; font-size: 8px; letter-spacing: .04em; }
+.hintbar span { padding: 4px 12px; }
+.actionbar { right: 4px; bottom: 8px; }
+.btn-act { min-width: 84px; padding: 6px 8px; }
+.btn-act b { font-size: 10px; letter-spacing: .1em; }
+.btn-act em { font-size: 6px; letter-spacing: .14em; }
+
+.logbox {
+  right: 0; top: 30px; width: 320px; height: 396px; z-index: 62;
+  transform: translateX(101%); transition: transform .24s ease;
+  background: rgba(5,12,18,.97); box-shadow: -10px 0 30px rgba(0,0,0,.6);
+}
+.logbox.open { transform: none; }
+.log-head { padding: 5px 8px; }
+.log-head span { font-size: 10px; letter-spacing: .2em; }
+.log-head em { font-size: 6px; }
+.log-list { padding: 5px 7px 8px; gap: 4px; }
+.log-item { font-size: 8.5px; line-height: 1.5; padding-left: 6px; }
+
+/* ---------------- 弹窗 ---------------- */
+.modal { max-height: 396px; width: 640px; }
+.modal-head { padding: 8px 12px; }
+.modal-head h3 { font-size: 14px; }
+.modal-body { padding: 10px 12px; font-size: 9.5px; line-height: 1.65; }
+.modal-foot { padding: 8px 12px 10px; }
+.modal-foot .btn { min-width: 90px; padding: 6px 10px; }
+.modal-foot .btn b { font-size: 11px; }
+.rules { width: 900px; }
+.rules .modal-body { columns: 2; column-gap: 20px; font-size: 8.5px; }
+.modal-body h4 { font-size: 11px; margin: 10px 0 4px; }
+.pick-card { width: 74px; }
+.pick-card .pc2-art { height: 44px; }
+.pick-card .pc2-name { font-size: 9px; padding: 2px 0 3px; }
+.target-btn { padding: 6px 8px; }
+.target-btn b { font-size: 11px; }
+.target-btn span { font-size: 7px; }
+.result { width: 620px; }
+.result .r-title { font-size: 34px; }
+.result .r-portrait { width: 100px; height: 140px; margin-bottom: 8px; }
+.result .r-stats { gap: 20px; margin: 6px 0 12px; }
+.result .r-stats b { font-size: 16px; }
+.result .r-stats span { font-size: 7px; }
+.result .r-sub { font-size: 9px; margin-bottom: 8px; }
+.result .r-kicker { font-size: 7px; }
+
+/* ---------------- 剧本 / 选角 ---------------- */
+.menu-inner { padding-bottom: 6px; }
+.menu-kicker { font-size: 7px; letter-spacing: .3em; margin-bottom: 8px; }
+.mt-cn { font-size: 54px; letter-spacing: .1em; }
+.mt-sub { font-size: 15px; letter-spacing: .4em; margin-top: 4px; }
+.mt-en { font-size: 6px; letter-spacing: .34em; margin-top: 6px; }
+.menu-quote { margin-top: 12px; font-size: 9px; letter-spacing: .06em; }
+.menu-actions { margin-top: 14px; gap: 10px; }
+.menu-actions .btn { min-width: 128px; padding: 7px 14px; }
+.menu-actions .btn b { font-size: 12px; letter-spacing: .12em; }
+.menu-actions .btn em { font-size: 6px; letter-spacing: .2em; }
+.menu-specs { margin-top: 16px; gap: 26px; }
+.menu-specs b { font-size: 14px; }
+.menu-specs span { font-size: 6px; letter-spacing: .16em; }
+.menu-foot { bottom: 6px; font-size: 6.5px; letter-spacing: .1em; }
+.menu-radar { width: 520px; height: 520px; }
+
+.draft-head { padding: 8px 14px 6px; }
+.dsh-kicker, .dh-kicker { font-size: 6px; }
+.draft-head h2 { font-size: 16px; margin-top: 2px; letter-spacing: .1em; }
+.draft-steps { gap: 10px; }
+.draft-steps b { font-size: 11px; }
+.draft-steps span { font-size: 7px; }
+.draft-body { padding: 8px 14px; gap: 12px; height: calc(100% - 54px); }
+.draft-grid { display: flex; gap: 8px; overflow-x: auto; overflow-y: hidden; align-content: start; }
+.draft-grid::-webkit-scrollbar { display: none; }
+.draft-card { flex: none; width: 118px; height: 196px; display: flex; flex-direction: column; }
+.draft-card .dc-art { width: 100%; height: 92px; }
+.draft-card .dc-body { padding: 5px 6px; }
+.dc-name { font-size: 12px; }
+.dc-flag { font-size: 7px; padding: 0 2px; }
+.dc-title { font-size: 6.5px; letter-spacing: 0; margin-top: 2px; }
+.dc-stats { font-size: 7.5px; gap: 5px; margin-top: 3px; }
+.dc-skills span { font-size: 6.5px; line-height: 1.35; }
+.dc-badge { top: 4px; left: 4px; font-size: 6px; padding: 1px 3px; }
+.draft-side { width: 220px; padding-left: 10px; gap: 10px; }
+.side-block h4 { font-size: 7px; margin-bottom: 5px; }
+.diff-row button { padding: 5px 2px; font-size: 9px; }
+.diff-row button em { font-size: 6px; }
+.pick-slot { padding: 6px 8px; margin-bottom: 5px; }
+.pick-slot span { font-size: 7px; }
+.pick-slot b { font-size: 10px; }
+.side-note { font-size: 7px; line-height: 1.6; }
+.draft-cta .btn { min-width: 90px; padding: 6px 10px; }
+.draft-cta .btn b { font-size: 12px; }
+.draft-cta .btn em { font-size: 6px; }
+
+/* 技能说明：点按技能按钮弹出 */
+.skill-tip { width: 210px; padding: 8px 9px; font-size: 8px; line-height: 1.55; }
+.skill-tip .st-name { font-size: 12px; }
+.skill-tip .st-sub { font-size: 7px; margin: 2px 0 5px; }
+.skill-tip .st-stat { font-size: 7px; gap: 8px; margin-bottom: 5px; }
+.skill-tip .st-stat b, .skill-tip .st-stat i { font-size: 9px; }
+.skill-tip .st-skill b { font-size: 9px; }
+.skill-tip .st-skill p { font-size: 7.5px; }
+.skill-tip .st-foot { font-size: 6.5px; margin-top: 5px; padding-top: 4px; }
+
+/* 手机版没有右键 */

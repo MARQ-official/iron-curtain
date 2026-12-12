@@ -1,0 +1,56 @@
+/* =========================================================================
+ * 自适应布局（第二版）
+ * fit.js 写入：--ic-w 设计坐标下的屏宽、--ic-hand-h 手牌区高度
+ * 设计坐标原点仍是 1600×900，这里只把“横向尺寸”和“留白”拉满
+ * ========================================================================= */
+:root {
+  --ic-w: 1600px;
+  --ic-hand-h: 250px;
+  --ic-top-gap: 56px;
+  --ic-mid-gap: 30px;
+}
+
+.stage, .screen { width: 100%; height: 100%; }
+
+/* ---------------- 桌面 ---------------- */
+.table {
+  left: calc((var(--ic-w) - (var(--ic-w) - 480px)) / 2);
+  width: calc(var(--ic-w) - 480px);
+  top: calc(var(--ic-top-gap) + 114px);
+  height: 500px;
+}
+
+/* ---------------- 对手座位 ---------------- */
+.seat.s1 { left: 12px; top: calc(var(--ic-top-gap) + 140px); }
+.seat.s3 { right: 12px; top: calc(var(--ic-top-gap) + 140px); }
+.seat.s2 { left: 50%; top: calc(var(--ic-top-gap) - 54px); transform: translateX(-50%); }
+
+/* 战报 / 按钮贴右边 */
+.logbox { right: 12px; top: calc(var(--ic-top-gap) + 414px); width: 288px; height: 300px; }
+.actionbar { right: 12px; bottom: 12px; }
+
+/* ---------------- 手牌：随屏高变化，并预留底部空间避免被切 ---------------- */
+/* .hand 的 bottom 要大于 0：卡牌有扇形下移 + 旋转，贴死底边会被切掉约 12px */
+.hand { height: var(--ic-hand-h); bottom: 16px; }
+.hand .card {
+  width: 148px; height: 206px; margin-left: -74px;
+  font-size: 1.06em;
+}
+.hand .card .c-art { height: 96px; }
+.hand .card .c-text { height: 68px; font-size: 9.5px; }
+.hand .card .c-head { height: 32px; }
+.hand .card .c-name { font-size: 17px; }
+
+/* ---------------- 自己面板 ---------------- */
+.self { left: 12px; bottom: 14px; width: 300px; }
+
+/* 提示条跟随桌面中线 */
+.hintbar {
+  left: calc(var(--ic-w) / 2 - 384px);
+  right: calc(var(--ic-w) / 2 - 384px);
+  bottom: calc(var(--ic-hand-h) + 22px);
+}
+
+/* 目标徽标压在角色卡之上，不被卡内层遮挡 */
+.seat .ic-target-tag, .self .ic-self-tag { z-index: 30; }
+.seat.targetable { z-index: 16; }

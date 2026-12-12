@@ -1,0 +1,29 @@
+# ---- 敏感文件（务必不要提交，会泄露到公开仓库）----
+token.txt
+token*.txt
+*.token
+signing.txt
+
+# 忽略构建产物与临时文件 —— 服务器拉取后会自己生成
+node_modules/
+*.log
+
+# 打包/截图产物（体积大、可重新生成）
+_s*.png
+shot_*.png
+*.zip
+
+# 安卓构建产物与签名材料（不进公开仓库）
+*.apk
+*.keystore
+*.jks
+android/**/build/
+android/**/bin/
+
+# 本地工具链（不进仓库）
+android_build/
+
+# 系统垃圾
+Thumbs.db
+.DS_Store
+desktop.ini
