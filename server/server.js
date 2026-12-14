@@ -12,6 +12,8 @@
  * ========================================================================= */
 'use strict';
 
+
+const os = require('os');
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -145,13 +147,29 @@ function send(c, obj) {
   try { c.socket.write(encodeFrame(JSON.stringify(obj))); } catch (e) { }
 }
 
+// 本机的非回环 IPv4 地址（局域网 IP），用于告诉客户端「邀请链接里该写什么」
+function lanAddresses() {
+  const nets = os.networkInterfaces();
+  const out = [];
+  Object.keys(nets).forEach((k) => {
+    (nets[k] || []).forEach((n) => {
+      if (n.family === 'IPv4' && !n.internal) out.push(n.address);
+    });
+  });
+  return out;
+}
+
 function roomState(room) {
+  const lan = lanAddresses();
   return {
     t: 'state',
     code: room.code,
     hostId: room.hostId,
     started: room.started,
     aiCount: room.aiCount,
+    // 邀请链接里该用的地址：优先公网地址（如果部署在公网服务器上），
+    // 否则用局域网 IP，避免邀请里出现 127.0.0.1 让别人连自己的电脑
+    publicAddr: process.env.IC_PUBLIC_ADDR || (lan.length ? lan[0] + ':' + PORT : ''),
     seats: room.seats.map((s) => ({
       seat: s.seat,
       name: s.name,
@@ -533,8 +551,13 @@ function rebuildSeats(room) {
   });
 }
 
-function createRoom(name) {
-  const code = makeCode();
+function createRoom(name, wantCode) {
+  // 支持房主指定 4 位房号；不填或已被占用则随机生成
+  let code = null;
+  if (wantCode && /^\d{4}$/.test(wantCode)) {
+    if (!rooms.has(wantCode)) code = wantCode;
+  }
+  if (!code) code = makeCode();
   const room = {
     code,
     hostId: name.id,
@@ -635,7 +658,7 @@ server.on('upgrade', (req, socket) => {
 function onClientMessage(client, msg) {
   switch (msg.t) {
     case 'create': {
-      const room = createRoom(client);
+      const room = createRoom(client, String(msg.code || '').trim());
       client.name = String(msg.name || 'P1').slice(0, 12);
       room.clients.add(client);
       client.room = room;
@@ -711,7 +734,7 @@ function onClientMessage(client, msg) {
 }
 
 server.listen(PORT, () => {
-  const os = require('os');
+
   const nets = os.networkInterfaces();
   const addrs = [];
   Object.keys(nets).forEach((k) => {

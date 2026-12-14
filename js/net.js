@@ -325,7 +325,7 @@
     return '<p style="color:rgba(160,195,205,.7);font-size:11px;margin-top:0">' +
       '输入昵称后创建房间，把 4 位房号发给朋友即可一起玩。支持 2–5 人，人不够可以用电脑补位。</p>' +
       '<div class="icn-row"><label>昵称</label><input class="icn-input" id="icnName" maxlength="12" value="' + esc(localStorageName()) + '"/></div>' +
-      '<div class="icn-row"><label>房号</label><input class="icn-input" id="icnCode" maxlength="4" placeholder="加入时输入 4 位房号" value="' + esc(preCode) + '"/></div>' +
+      '<div class="icn-row"><label>房号</label><input class="icn-input" id="icnCode" maxlength="4" placeholder="加入时填房号；创建时可留空自动生成" value="' + esc(preCode) + '"/></div>' +
       '<div class="icn-actions">' +
         '<button class="btn btn-primary" id="icnCreate"><b>创建房间</b><em>CREATE</em></button>' +
         '<button class="btn" id="icnJoin"><b>加入房间</b><em>JOIN</em></button>' +
@@ -368,17 +368,38 @@
   // 当前实际连着的地址；没连过就退回「将要连的地址」
   function activeUrl() { return net.url || wsUrl() || ''; }
 
+  // 给人看的「服务器地址」。127.0.0.1 / localhost 对别人没意义（那是他自己电脑），
+  // 所以要提示房主换成局域网 IP 或公网地址。
+  function isLoopbackAddress(u) {
+    return /^(wss?:\/\/)?(127\.0\.0\.1|localhost|\[::1\])(:|\/|$)/i.test(String(u || ''));
+  }
+
+  // 服务器有没有告诉我们「对外该用什么地址」（公网 IP / 局域网 IP）
+  function publicHint() {
+    return (net.state && net.state.publicAddr) || '';
+  }
+
+  // 房主如果连的是本机地址，提醒他：127.0.0.1 只对自己有效
+  function localHint() {
+    var u = publicHint() || serverLabel();
+    if (!isLoopbackAddress(u)) return '';
+    return '<div style="margin-top:6px;font-size:10px;line-height:1.5;color:#ffb08a;max-width:250px">' +
+      '⚠ 现在是本机地址，朋友用不了。请让他们填你的局域网 IP，' +
+      '或把服务器暴露到公网（Cloudflare 隧道 / SakaiFrp）。</div>';
+  }
+
   // 生成邀请文本：网页版给「链接 + 房号」，单文件版（file://）给「服务器地址 + 房号」
   function inviteText() {
     var u = (activeUrl() || '').replace(/^wss?:\/\//, '');
     var code = net.code || '';
     var isFile = location.protocol === 'file:';
+    var addr = publicHint() || u;
     if (isFile) {
-      return '【铁幕博弈】联机房间 ' + code + '\n服务器：' + u +
+      return '【铁幕博弈】联机房间 ' + code + '\n服务器：' + addr +
         '\n（打开游戏 → 联机对战 → 点「服务器」填上面的地址 → 输入房号 ' + code + '）';
     }
     var base = location.href.split('?')[0].split('#')[0];
-    var link = base + '?ws=' + encodeURIComponent(u) + '&room=' + encodeURIComponent(code);
+    var link = base + '?ws=' + encodeURIComponent(addr) + '&room=' + encodeURIComponent(code);
     return '【铁幕博弈】联机房间 ' + code + '\n点开直接加入：' + link;
   }
 
@@ -460,9 +481,13 @@
 
     if (create) create.onclick = function () {
       var n = ($('#icnName').value || '').trim() || 'P1';
+      // 房主可以自己指定 4 位房号；填了就按这个开，留空则服务器随机给
+      var want = (codeEl.value || '').trim();
+      if (want && !/^\d{4}$/.test(want)) { $('#icnErr').textContent = '房号要么不填（自动生成），要么填 4 位数字'; return; }
+      $('#icnErr').textContent = '';
       saveName(n);
       net.name = n;
-      connectThen(function () { sendObj({ t: 'create', name: n }); });
+      connectThen(function () { sendObj({ t: 'create', name: n, code: want }); });
     };
     if (join) join.onclick = function () {
       var n = ($('#icnName').value || '').trim() || '玩家';
@@ -529,8 +554,9 @@
         '<div style="display:flex;align-items:center;gap:16px;margin-bottom:10px">' +
           '<div class="icn-code">' + esc(st.code) + '</div>' +
           '<div style="font-size:11px;color:rgba(160,195,205,.7)">把房号发给朋友' +
-            '<br><span style="color:#7ad4e8">服务器 ' + esc(serverLabel()) + '</span>' +
+            '<br><span style="color:#7ad4e8">服务器 ' + esc(publicHint() || serverLabel()) + '</span>' +
             '<br><button class="btn btn-ghost" id="icnInvite" style="margin-top:8px;padding:5px 12px"><b>复制邀请</b></button>' +
+            localHint() +
           '</div>' +
         '</div>' +
         '<div class="icn-seats">' + seatHtml + '</div>' +

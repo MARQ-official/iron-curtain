@@ -68,12 +68,14 @@ for %%S in ("%SRV%") do set "SRVDIR=%%~dpS"
 echo Server:      ok
 echo.
 
+
 set PORT=6642
 
 echo [1/2] Starting game server on port %PORT% ...
 echo       A second window will open. KEEP IT OPEN while playing.
 echo.
-start "Iron Curtain Server" /D "%SRVDIR%" cmd /k ""%NODE%" "%SRV%" %PORT%
+rem Start node directly (no cmd /k) - safest for paths with spaces and CJK chars
+start "Iron Curtain Server" /D "%SRVDIR%" "%NODE%" "%SRV%" %PORT%
 
 timeout /t 3 >nul
 
