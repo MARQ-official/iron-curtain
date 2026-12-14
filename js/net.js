@@ -394,12 +394,17 @@
     var code = net.code || '';
     var isFile = location.protocol === 'file:';
     var addr = publicHint() || u;
+
+    // 页面地址也要换成公网地址，否则朋友点开 127.0.0.1 会打到他自己电脑
+    var pageProto = location.protocol === 'https:' ? 'https://' : 'http://';
+    var pageBase = pageProto + addr + '/';
     if (isFile) {
       return '【铁幕博弈】联机房间 ' + code + '\n服务器：' + addr +
         '\n（打开游戏 → 联机对战 → 点「服务器」填上面的地址 → 输入房号 ' + code + '）';
     }
-    var base = location.href.split('?')[0].split('#')[0];
-    var link = base + '?ws=' + encodeURIComponent(addr) + '&room=' + encodeURIComponent(code);
+    // 如果当前页面的 host 和公网地址不一致（比如你在本机开、朋友要走公网），
+    // 链接的页面部分用公网地址，服务端参数也用它
+    var link = pageBase + '?ws=' + encodeURIComponent(addr) + '&room=' + encodeURIComponent(code);
     return '【铁幕博弈】联机房间 ' + code + '\n点开直接加入：' + link;
   }
 
